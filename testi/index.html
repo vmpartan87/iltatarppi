@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d2140">
+<title>Iltatärppi testi</title>
+<meta name="apple-mobile-web-app-title" content="Iltatärppi testi">
+<link rel="apple-touch-icon" href="../icon-testi-180.png">
+<link rel="icon" type="image/png" href="../icon-testi-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Yksi maailma: kesäyön järvi. Asettelu: maisema ylhäällä, kelat keskellä, laituri (ohjaimet) alhaalla. */
+  --yo:#081c26; --vesi:#0f3b48; --petrooli:#13596a; --hehku:#ffb45c; --kulta:#f2c14e; --kerma:#fff4dc; --koho:#e2452f; --puu:#5a3820;
+  --f-display:"Bowlby One","Arial Black",Impact,sans-serif;
+  --f-ui:"Barlow Semi Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--yo);color:var(--kerma);font-family:var(--f-ui);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hehku);outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:relative;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#bg,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none;z-index:40}
+#stage{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+
+/* Yläosa */
+#top{flex:0 0 auto;height:clamp(92px,18vh,150px);display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.chip{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(8,28,38,.62);border:1.5px solid rgba(242,193,78,.75);
+  display:grid;place-items:center;font-weight:700;font-size:19px;color:var(--kulta);box-shadow:0 2px 6px rgba(0,0,0,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.chip:active{transform:scale(.93)}
+.chips{flex:0 0 auto;display:flex;flex-direction:column;gap:7px}
+.tops{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.tops li{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;align-items:start;background:rgba(4,16,22,.55);border:1px solid rgba(255,244,220,.14);border-radius:11px;padding:8px 10px}
+.tops li:first-child{border-color:var(--kulta);box-shadow:0 0 12px rgba(242,193,78,.3)}
+.tops .rk{font-family:var(--f-display);font-size:20px;color:var(--hehku);line-height:1.15;grid-row:1 / span 2}
+.tops .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tops .am{font-size:19px;font-weight:700;color:var(--kulta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tops .mt{font-size:12.5px;font-weight:600;color:rgba(255,244,220,.62);text-align:right;font-variant-numeric:tabular-nums}
+.tops .ln{display:flex;align-items:center;gap:1px;flex-wrap:wrap;font-size:13px;font-weight:600;color:rgba(255,244,220,.85);min-height:30px}
+.tops .ln canvas{width:30px;height:30px;display:block}
+.tops .ln span{margin:0 9px 0 3px;white-space:nowrap} .tops .ln em{font-style:normal;color:rgba(255,244,220,.6);margin-left:4px}
+.chip svg{width:20px;height:20px}
+#brand{flex:1;min-width:0;text-align:center;padding-top:2px}
+#logo{font-family:var(--f-display);font-weight:400;font-size:clamp(32px,11.2vw,52px);line-height:1;margin:0;letter-spacing:.01em;white-space:nowrap;
+  background:linear-gradient(180deg,#fffbdc 6%,#ffd95a 40%,#f29a1c 62%,#b4560a 96%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #4a1f05) drop-shadow(0 -1px 0 #4a1f05) drop-shadow(1.5px 0 0 #4a1f05) drop-shadow(-1.5px 0 0 #4a1f05) drop-shadow(0 5px 7px rgba(0,0,0,.5));
+  transform:rotate(-3deg);transform-origin:50% 60%}
+#tag{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.15em;white-space:nowrap;text-transform:uppercase;color:var(--kerma);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#tag b{color:var(--hehku);font-weight:700}
+
+/* Kelat */
+#reelWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#jp{flex:0 0 auto;display:flex;align-items:baseline;gap:9px;padding:3px 14px 4px;border-radius:10px;color:#3a1e02;white-space:nowrap;
+  background:linear-gradient(180deg,#fff7c9,#f2c14e 48%,#b8791a);border:1.5px solid #4a2a02;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+#jp small{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+#jp b{font-family:var(--f-display);font-weight:400;font-size:clamp(13px,4.1vw,17px);font-variant-numeric:tabular-nums}
+#jp{gap:6px;padding:3px 12px 4px;max-width:100%}
+#jp i{align-self:stretch;width:1.5px;background:rgba(74,42,2,.45);margin:1px 3px}
+#miniVal{color:#33414d;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.pill.jp{background:linear-gradient(180deg,#fff7c9,#f2c14e 48%,#b8791a);border-color:#4a2a02;color:#3a1e02;text-align:center}
+.pill.jp small{color:#5a3206}
+.testi{margin-top:6px;padding:10px;border:1px dashed var(--hehku);border-radius:10px}
+#reels{display:block;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#ticker{flex:0 0 auto;height:28px;line-height:26px;text-align:center;font-size:15.5px;font-weight:600;letter-spacing:.02em;color:var(--kerma);
+  background:rgba(8,28,38,.66);border:1px solid rgba(255,244,220,.16);border-radius:14px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#ticker b{color:var(--kulta);font-weight:700}
+
+/* Laituri: mittarit ja ohjaimet */
+#dock{flex:0 0 auto;border-radius:16px;padding:9px 9px 10px;display:flex;flex-direction:column;gap:9px;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 64px,rgba(20,8,2,.55) 64px 66px),
+    repeating-linear-gradient(0deg,rgba(255,220,170,.035) 0 2px,rgba(0,0,0,0) 2px 5px),
+    linear-gradient(180deg,#7a4d2a,#553219 55%,#3a2110);
+  border:1.5px solid #2a1608;box-shadow:inset 0 1.5px 0 rgba(255,214,160,.35),inset 0 -3px 6px rgba(0,0,0,.4),0 8px 18px rgba(0,0,0,.5)}
+#hud{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:7px}
+.meter{background:linear-gradient(180deg,#061820,#0c2b36);border-radius:9px;border:1px solid rgba(242,193,78,.55);padding:4px 6px 5px;text-align:center;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.7);min-width:0}
+.meter label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,244,220,.66)}
+.meter output{display:block;font-size:clamp(15px,4.6vw,19px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--kerma);white-space:nowrap}
+.meter.win output{color:var(--kulta)}
+.meter.win.hot{border-color:var(--kulta);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 14px rgba(242,193,78,.6)}
+#controls{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:8px}
+.side{height:48px;border-radius:11px;font-weight:700;font-size:13px;letter-spacing:.1em;line-height:1.1;text-transform:uppercase;
+  background:linear-gradient(180deg,#1a6b7c,#0d3f4d);border:1.5px solid rgba(242,193,78,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #05171d;color:var(--kerma)}
+.side small{display:block;font-size:11px;letter-spacing:.04em;color:var(--kulta);text-transform:none;font-variant-numeric:tabular-nums}
+.side:active,.round:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #05171d}
+.side.on{background:linear-gradient(180deg,#f0553a,#96180e);border-color:#ffd9a3}
+.round{width:46px;height:46px;border-radius:50%;font-size:28px;font-weight:700;line-height:1;display:grid;place-items:center;padding-bottom:3px;
+  background:linear-gradient(180deg,#1a6b7c,#0d3f4d);border:1.5px solid rgba(242,193,78,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #05171d;color:var(--kerma)}
+button:disabled{opacity:.42;pointer-events:none}
+#btnSpin{position:relative;width:86px;height:86px;border-radius:50%;margin:-4px 2px;
+  background:conic-gradient(from 210deg,#fff3b0,#f2c14e 12%,#8a5608 28%,#f2c14e 46%,#fff7cf 58%,#d99a1e 72%,#7a4a08 86%,#fff3b0);
+  border:2.5px solid #2a1802;box-shadow:0 5px 0 #1a0f03,0 9px 16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
+#btnSpin:active{transform:translateY(3px);box-shadow:0 2px 0 #1a0f03,0 5px 10px rgba(0,0,0,.5)}
+#btnSpin i{position:absolute;inset:8px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 36% 26%,#34a3b5,#13596a 46%,#06222b);border:2px solid #2a1802;box-shadow:inset 0 3px 8px rgba(255,255,255,.28),inset 0 -8px 12px rgba(0,0,0,.45)}
+#btnSpin svg{width:38px;height:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#btnSpin.spinning svg.go{display:none}
+#btnSpin:not(.spinning) svg.stop{display:none}
+
+/* Peittokerrokset */
+.overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px}
+#bigwin{flex-direction:column;gap:6px;background:radial-gradient(circle at 50% 45%,rgba(8,28,38,.86),rgba(4,12,18,.95));z-index:35;text-align:center}
+#bwTitle{font-family:var(--f-display);font-size:clamp(34px,11vw,60px);line-height:1;
+  background:linear-gradient(180deg,#fffbdc,#ffd95a 45%,#f08a14);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #4a1f05) drop-shadow(0 0 22px rgba(255,180,60,.75));animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+#bwAmount{font-family:var(--f-display);font-size:clamp(36px,12vw,64px);color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #4a1f05,0 0 18px rgba(255,200,90,.7)}
+#bwSub{font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,244,220,.7)}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+
+.panel{width:min(100%,420px);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px;padding:18px 16px 16px;
+  background:linear-gradient(180deg,#123f4c,#0a2a35);border:2px solid var(--kulta);box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+.panel h2{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0 0 8px;color:var(--kulta);text-align:center;text-wrap:balance;line-height:1.05}
+.panel h3{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--hehku);margin:16px 0 6px}
+.panel p{margin:6px 0;font-size:15.5px;line-height:1.4;font-weight:500;color:rgba(255,244,220,.9)}
+.btn{display:block;width:100%;margin-top:12px;padding:13px 10px;border-radius:12px;font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;text-align:center;
+  background:linear-gradient(180deg,#f6634a,#a81d10);border:1.5px solid #ffd9a3;box-shadow:0 4px 0 #4a0a04,inset 0 1px 0 rgba(255,255,255,.35);color:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4a0a04}
+.btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,244,220,.35);box-shadow:none;font-size:14px;padding:10px}
+.scrim{background:rgba(4,12,18,.78)}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay div{background:rgba(4,16,22,.55);border:1px solid rgba(255,244,220,.14);border-radius:10px;padding:6px 4px;text-align:center;font-size:13px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.pay canvas{width:58px;height:58px;display:block;margin:0 auto 2px}
+.pay b{color:var(--kulta)} .pay em{font-style:normal;color:rgba(255,244,220,.6)}
+.lines{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lines canvas{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums}
+table.t td,table.t th{padding:4px 4px;border-bottom:1px solid rgba(255,244,220,.12);text-align:left}
+table.t th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,244,220,.6);font-weight:700}
+table.t td:last-child,table.t th:last-child{text-align:right}
+
+/* Kalastusbonus */
+#bonus{position:absolute;inset:0;z-index:20;background:var(--yo);touch-action:none}
+#bcanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.pill{background:rgba(8,28,38,.7);border:1.5px solid rgba(242,193,78,.7);border-radius:12px;padding:5px 12px;font-weight:700;font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.pill small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,244,220,.65)}
+#bMsg{position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;font-family:var(--f-display);font-size:clamp(28px,9.5vw,50px);line-height:1.05;color:#fff;padding:0 12px;
+  text-shadow:0 3px 0 #4a1f05,0 0 16px rgba(0,0,0,.6)}
+#bMsg.pop{animation:msg .45s cubic-bezier(.2,1.6,.4,1) both}
+#bMsg.alert{color:#ffe07a;animation:msg .3s cubic-bezier(.2,1.6,.4,1) both,shake .12s linear 6}
+@keyframes msg{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{translate:0 0}25%{translate:-4px 2px}75%{translate:4px -2px}}
+#bHint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;font-weight:700;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--kerma);text-shadow:0 2px 4px rgba(0,0,0,.9)}
+#bFight{position:absolute;left:12px;right:12px;bottom:calc(46px + env(safe-area-inset-bottom));pointer-events:none;max-width:460px;margin:0 auto}
+#bFight .row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.9);margin-bottom:4px}
+#tension{position:relative;height:26px;border-radius:13px;border:2px solid #1a0f06;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 2px 4px rgba(0,0,0,.5);
+  background:linear-gradient(90deg,#5f8fb0 0 6%,#9fc7a0 12%,#4cc35c 30%,#4cc35c 68%,#f2c14e 77%,#e2452f 83.3%,#8f1208 100%)}
+#tension::after{content:"";position:absolute;left:83.3%;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.85}
+#needle{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;border-radius:4px;background:#fff;border:2px solid #1a0f06;box-shadow:0 0 8px rgba(255,255,255,.8);left:0;will-change:left}
+#tension.danger{animation:shake .1s linear infinite;border-color:#fff}
+#stam{height:7px;border-radius:4px;background:rgba(4,16,22,.7);margin-top:7px;overflow:hidden;border:1px solid rgba(255,244,220,.25)}
+#stam i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb45c,#f6634a);transform-origin:0 50%}
+#bCard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,18,.6);touch-action:auto}
+#bCard .panel{text-align:center;animation:rise .4s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{0%{transform:translateY(40px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+#cFish{width:min(100%,300px);height:auto;display:block;margin:2px auto 0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+#cWeight{font-family:var(--f-display);font-size:38px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+#cCalc{font-size:14px;font-weight:600;color:rgba(255,244,220,.75);letter-spacing:.03em}
+#cWin{font-family:var(--f-display);font-size:30px;color:var(--kulta);font-variant-numeric:tabular-nums;margin-top:4px;min-height:36px}
+#cRec{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:10px;background:var(--koho);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.how{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;text-align:left;margin:10px 0 2px;font-size:15px;font-weight:500;line-height:1.3}
+.how b{font-family:var(--f-display);font-weight:400;color:var(--hehku);font-size:18px}
+#toast{position:absolute;left:50%;bottom:36%;transform:translateX(-50%);z-index:45;background:rgba(4,12,18,.9);border:1px solid var(--kulta);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#bwTitle,#bMsg.pop,#bMsg.alert,#bCard .panel,#tension.danger{animation:none}}
+@media (orientation:landscape) and (max-height:560px){
+  #stage{max-width:940px;display:grid;grid-template-columns:minmax(0,1fr) 264px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px;row-gap:6px}
+  #top{grid-column:2;grid-row:1;height:auto!important;align-items:center} .chips{flex-direction:row;gap:5px}
+  #logo{font-size:22px} #tag{display:none}
+  .chip{width:34px;height:34px;font-size:16px}
+  #reelWrap{grid-column:1;grid-row:1 / span 3} #jp{display:none}
+  #ticker{grid-column:2;grid-row:2;align-self:end;font-size:13.5px}
+  #dock{grid-column:2;grid-row:3}
+  #hud{gap:5px} .meter{padding:4px 3px 5px} .meter output{font-size:13px} .meter label{font-size:9.5px;letter-spacing:.1em}
+  #controls{grid-template-columns:1fr auto 1fr;grid-template-areas:"minus spin plus" "auto . buy";row-gap:6px}
+  #btnMinus{grid-area:minus;justify-self:end} #btnPlus{grid-area:plus;justify-self:start} #btnSpin{grid-area:spin} #btnAuto{grid-area:auto;height:40px} #btnBuy{grid-area:buy;height:40px}
+  .side{font-size:11.5px} .side small{font-size:10.5px}
+}
+@media (max-height:620px){#jp{display:none}#top{height:76px}#tag{display:none}#btnSpin{width:74px;height:74px}#btnSpin svg{width:32px;height:32px}#dock{gap:6px;padding:7px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <main id="stage">
+    <header id="top">
+      <div class="chips">
+        <button class="chip" id="btnInfo" aria-label="Voittotaulukko ja säännöt">i</button>
+        <button class="chip" id="btnTop" aria-label="Kymmenen suurinta voittoa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" fill-opacity=".25"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7M10 18h4"/></svg></button>
+      </div>
+      <div id="brand"><h1 id="logo">Iltatärppi</h1><div id="tag">kesäyön kalastuspeli · <b>leikkiraha</b></div></div>
+      <button class="chip" id="btnSound" aria-label="Äänet päälle tai pois">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg>
+      </button>
+    </header>
+    <div id="reelWrap"><div id="jp"><small>Jackpot</small><b id="jpVal"></b><i></i><small>Mini</small><b id="miniVal"></b></div><canvas id="reels" role="img" aria-label="Pelin kelat"></canvas></div>
+    <div id="ticker" aria-live="polite">Onnea vesille! Kolme bonuskelaa vie kalaan.</div>
+    <section id="dock">
+      <div id="hud">
+        <div class="meter"><label for="saldo">Saldo</label><output id="saldo">0</output></div>
+        <div class="meter win" id="winBox"><label for="voitto">Voitto</label><output id="voitto">0,00 €</output></div>
+        <div class="meter"><label for="panos">Panos</label><output id="panos">0</output></div>
+      </div>
+      <div id="controls">
+        <button class="side" id="btnAuto">Auto<small id="autoN">25 kierrosta</small></button>
+        <button class="round" id="btnMinus" aria-label="Pienennä panosta">−</button>
+        <button id="btnSpin" aria-label="Pyöritä"><i>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.5v5h-5" /></svg>
+          <svg class="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="#fff4dc"/></svg>
+        </i></button>
+        <button class="round" id="btnPlus" aria-label="Suurenna panosta">+</button>
+        <button class="side" id="btnBuy"><span id="buyLabel">Max</span><small id="buyPrice">panos</small></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="bonus" hidden>
+    <canvas id="bcanvas"></canvas>
+    <div id="bTop"><div class="pill"><small>Heitto</small><span id="bCast">1 / 3</span></div><div class="pill jp"><small>Jackpot</small><span id="bJp"></span><small id="bMini" style="letter-spacing:.04em;text-transform:none;font-size:11px"></small></div><div class="pill" style="text-align:right"><small>Saalis</small><span id="bTotal">0,00 €</span></div></div>
+    <div id="bMsg"></div>
+    <div id="bFight" hidden>
+      <div class="row"><span id="tLabel">Kiristys</span><span id="tDist">0 m</span></div>
+      <div id="tension"><div id="needle"></div></div>
+      <div id="stam" title="Kalan voimat"><i id="stamBar"></i></div>
+    </div>
+    <div id="bHint"></div>
+    <div id="bCard" hidden><div class="panel" id="bCardBody"></div></div>
+  </div>
+
+  <div class="overlay" id="bigwin" hidden><div id="bwTitle"></div><div id="bwAmount"></div><div id="bwSub">Napauta jatkaaksesi</div></div>
+  <div class="overlay scrim" id="info" hidden><div class="panel" id="infoBody"></div></div>
+  <div class="overlay scrim" id="modal" hidden><div class="panel" id="modalBody"></div></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="toast" role="status"></div>
+</div>
+<script>
+/* ===== Pelimatematiikka (jaettu pelin ja simulaation kesken) ===== */
+const SYM = { MATO:0, KOUKKU:1, KOHO:2, JIGI:3, VAAPPU:4, AHVEN:5, KUHA:6, HAUKI:7, TAIMEN:8, WILD:9, BONUS:10 };
+const SYM_NAMES = ['Mato','Koukku','Koho','Jigi','Vaappu','Ahven','Kuha','Hauki','Taimen','Kultalippa','Bonuskela'];
+const N_SYM = 11, REELS = 5, ROWS = 3, N_LINES = 20;
+
+// Voitot rivipanoksen kerrannaisina: [3 samaa, 4 samaa, 5 samaa]. Taimen maksaa myös kahdesta.
+const PAY = [
+  [6, 20, 100],    // Mato
+  [6, 20, 100],    // Koukku
+  [8, 30, 150],    // Koho
+  [10, 40, 150],   // Jigi
+  [12, 50, 200],   // Vaappu
+  [25, 80, 300],   // Ahven
+  [35, 120, 500],  // Kuha
+  [50, 200, 1000], // Hauki
+  [80, 400, 2000], // Taimen
+  [100, 500, 5000],// Wild
+  [0, 0, 0]
+];
+const PAY2_TAIMEN = 5;
+
+const LINES = [
+  [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+  [0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,0,1],
+  [1,2,1,2,1],[0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],
+  [0,1,1,1,0],[2,1,1,1,2],[0,0,1,2,2],[2,2,1,0,0],[0,2,0,2,0]
+];
+
+// Symbolien määrät keloittain (järjestys: SYM-indeksi)
+const COUNTS = [
+  [6,6,6,6,6,5,5,4,2,1,2],
+  [7,6,6,6,6,5,4,4,2,2,2],
+  [6,7,6,6,6,5,4,3,3,3,2],
+  [7,7,6,6,6,5,4,3,2,3,2],
+  [7,7,7,6,6,5,4,4,2,1,2]
+];
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// Rakennetaan kelanauhat: sekoitus siemenellä, erikoissymbolit vähintään 3 pykälän päässä toisistaan
+function buildStrip(counts, seed){
+  const rnd = mulberry32(seed);
+  for(let attempt=0; attempt<4000; attempt++){
+    const arr=[]; counts.forEach((c,s)=>{for(let i=0;i<c;i++)arr.push(s);});
+    for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+    const n=arr.length; let ok=true;
+    for(let i=0;i<n&&ok;i++){
+      const a=arr[i];
+      for(let d=1; d<=3; d++){
+        const b=arr[(i+d)%n];
+        if(a>=SYM.WILD && b>=SYM.WILD && d<=3) ok=false;       // erikoiset erilleen
+        if(a===b && d===1 && a>=SYM.AHVEN) ok=false;             // arvokalat eivät vierekkäin
+        if(a===b && d<=2 && a<SYM.AHVEN && rnd()<0.6) ok=false;  // pinot harvinaisia
+      }
+    }
+    if(ok) return arr;
+  }
+  throw new Error('strip');
+}
+const STRIPS = COUNTS.map((c,i)=>buildStrip(c, 7001+i*97));
+
+// Yhden linjan voitto (rivipanoksina). Palauttaa {sym,count,pay} tai null
+function evalLine(s){ // s = 5 symbolia vasemmalta oikealle
+  let wildRun=0; while(wildRun<5 && s[wildRun]===SYM.WILD) wildRun++;
+  let best=null;
+  if(wildRun>=3){ best={sym:SYM.WILD,count:wildRun,pay:PAY[SYM.WILD][wildRun-3]}; }
+  if(wildRun<5){
+    const t=s[wildRun];
+    if(t!==SYM.BONUS){
+      let n=wildRun+1; while(n<5 && (s[n]===t || s[n]===SYM.WILD)) n++;
+      let pay=0;
+      if(n>=3) pay=PAY[t][n-3]; else if(n===2 && t===SYM.TAIMEN) pay=PAY2_TAIMEN;
+      if(pay>0 && (!best || pay>best.pay)) best={sym:t,count:n,pay};
+    }
+  }
+  return best;
+}
+
+// grid[reel][row]
+function evalGrid(grid){
+  const wins=[]; let total=0;
+  for(let l=0;l<N_LINES;l++){
+    const s=LINES[l].map((row,r)=>grid[r][row]);
+    const w=evalLine(s);
+    if(w){ wins.push({line:l, sym:w.sym, count:w.count, pay:w.pay}); total+=w.pay; }
+  }
+  const bonusPos=[];
+  for(let r=0;r<REELS;r++)for(let y=0;y<ROWS;y++) if(grid[r][y]===SYM.BONUS) bonusPos.push([r,y]);
+  return {wins, total, bonusPos, bonus: bonusPos.length};
+}
+
+function spinStops(rnd){ return STRIPS.map(st=>Math.floor(rnd()*st.length)); }
+function gridFromStops(stops){
+  return stops.map((p,r)=>{const st=STRIPS[r];return [st[p%st.length],st[(p+1)%st.length],st[(p+2)%st.length]];});
+}
+
+/* ===== Kalastusbonus ===== */
+const CASTS_FOR = {3:3, 4:4, 5:6};
+// laji: nimi, painoväli kg, vinous (isompi = pienet yleisempiä), kilohinta (× panos / kg), sitkeys
+const FISH = {
+  ahven: {name:'Ahven', min:0.12, max:1.3, skew:2.5, rate:6,  fight:0.55},
+  kuha:  {name:'Kuha',  min:0.6,  max:7.5, skew:2.5, rate:4,  fight:0.8},
+  hauki: {name:'Hauki', min:0.8,  max:13,  skew:3,   rate:3,  fight:1.0},
+  taimen:{name:'Taimen',min:1.0,  max:8,   skew:2.5, rate:10, fight:1.15},
+  jatti: {name:'Jättihauki', min:14, max:21, skew:1, rate:12, fight:1.5},
+  kulta: {name:'Kultakala', min:8, max:12, skew:1, rate:0, fight:1.45},  // jackpot: voitto aina JACKPOT_MULT × panos
+  hopea: {name:'Hopeakala', min:8, max:12, skew:1, rate:0, fight:1.45}   // minijackpot: voitto aina MINI_MULT × panos
+};
+// Jackpot-kalat käyttäytyvät täsmälleen samoin; hopeakala vain näyttäytyy kymmenen kertaa useammin kuin kultakala.
+const JACKPOT_MULT = 1000, MINI_MULT = 200, GOLD_CHANCE = 1 / 30, SILVER_CHANCE = 10 * GOLD_CHANCE;
+function rollJackpot(key, rnd){ const f = FISH[key], w = Math.round((f.min + (f.max - f.min) * rnd()) * 100) / 100;
+  return {key, name:f.name, weight:w, mult:key === 'kulta' ? JACKPOT_MULT : MINI_MULT, fight:f.fight, big:true, jackpot:key, mini:key === 'hopea'}; }
+const ZONES = [
+  {id:'kaislikko', name:'Kaislikko', from:0,    to:0.42, mix:{ahven:.66, hauki:.24, kuha:.10}},
+  {id:'karikko',   name:'Karikko',   from:0.42, to:0.78, mix:{ahven:.44, kuha:.36, hauki:.18, taimen:.02}},
+  {id:'syvanne',   name:'Syvänne',   from:0.78, to:1.01, mix:{ahven:.36, kuha:.41, hauki:.18, taimen:.044, jatti:.006}}
+];
+const SHOAL_BOOST = 1.35;
+function zoneOf(power){ return ZONES.find(z=>power>=z.from && power<z.to) || ZONES[2]; }
+function rollFish(zone, inShoal, rnd){
+  let u=rnd(), key='ahven';
+  for(const k in zone.mix){ if(u<zone.mix[k]){key=k;break;} u-=zone.mix[k]; }
+  const f=FISH[key];
+  let w=f.min+(f.max-f.min)*Math.pow(rnd(), f.skew);
+  if(inShoal) w=Math.min(w*SHOAL_BOOST, f.max*1.15);
+  w=Math.round(w*100)/100;
+  return {key, name:f.name, weight:w, mult:Math.round(w*f.rate*100)/100, fight:f.fight};
+}
+
+// Vonkale: varjona uiva iso kala, johon pitää osua tarkasti. Painot lajin yläpäästä, väsytys tavallista rajumpi.
+const BIG = [{key:'hauki', p:.56, lo:7, hi:13}, {key:'kuha', p:.25, lo:4.5, hi:7.5}, {key:'taimen', p:.14, lo:5, hi:8}, {key:'jatti', p:.05, lo:14, hi:21}];
+function rollBig(rnd){
+  let u=rnd(), b=BIG[0]; for(const x of BIG){ if(u<x.p){b=x;break;} u-=x.p; }
+  const f=FISH[b.key], w=Math.round((b.lo+(b.hi-b.lo)*Math.pow(rnd(),1.5))*100)/100;
+  return {key:b.key, name:f.name, weight:w, mult:Math.round(w*f.rate*100)/100, fight:f.fight*1.12, big:true};
+}
+/* Väsytys: puhdas tilakone, jota sekä peli että testit käyttävät */
+const castDist = power => 8 + 32 * power; // metriä
+function fightInit(fish, dist){
+  const F = FISH[fish.key], size = Math.max(0, Math.min(1, (fish.weight - F.min) / (F.max - F.min)));
+  const k = fish.fight * (0.8 + 0.45 * size);
+  return {k, d:dist, d0:dist, T:0.35, s:1, run:false, timer:1.2, over:0, slack:0, dir:1, done:null, lineOut:false};
+}
+function fightStep(st, reeling, dt, rnd){
+  if(st.done) return st;
+  st.timer -= dt; st.lineOut = false;
+  if(st.timer <= 0){
+    st.run = !st.run; st.dir = rnd() < .5 ? -1 : 1;
+    st.timer = st.run ? (0.7 + rnd()*0.9) * Math.min(1.5, 0.7 + 0.5*st.k) * (0.45 + 0.55*st.s)
+                      : (1.1 + rnd()*1.6) / Math.sqrt(st.k) * (1.3 - 0.3*st.s);
+  }
+  st.runAge = st.run ? (st.runAge || 0) + dt : 0;   // rynnistys voimistuu vähitellen, jotta siihen ehtii reagoida
+  const pull = st.run ? (0.5 + 0.5*st.k) * (0.35 + 0.65*st.s) * Math.min(1, 0.25 + st.runAge / 0.45) : 0.1 * st.k;
+  if(reeling){
+    st.T += (0.48 + pull*0.85) * dt;
+    st.d -= (7 / (0.7 + 0.5*st.k)) * (st.run ? 0.3 : 1) * (st.T > 1 ? 0.4 : 1) * dt;
+  } else {
+    const dT = pull*0.9 - 0.8;
+    if(dT > 0 && st.T + dT*dt >= 0.92){ // jarru luistaa: siimaa lähtee, mutta se ei katkea
+      st.T = st.T > 0.92 ? Math.max(0.92, st.T - 1.3*dt) : 0.92; st.d += pull*2.2*dt; st.lineOut = true;
+    } else { st.T += dT*dt; if(st.run){ st.d += pull*1.1*dt; st.lineOut = true; } }
+  }
+  st.T = Math.max(0, Math.min(1.2, st.T)); st.d = Math.min(st.d, st.d0 + 6);
+  st.s = Math.max(0, st.s - dt * (0.05 + 0.22*st.T) / (0.6 + 0.6*st.k));
+  if(st.T >= 1) st.over += dt; else st.over = Math.max(0, st.over - dt*0.6);
+  if(st.T < 0.06 && st.s > 0.15) st.slack += dt; else st.slack = Math.max(0, st.slack - dt);
+  if(st.over > 0.85) st.done = 'snap';
+  else if(st.slack > 2.4) st.done = 'off';
+  else if(st.d <= 3) st.done = 'landed';
+  return st;
+}
+
+if(typeof module!=='undefined') module.exports={SYM,SYM_NAMES,N_SYM,REELS,ROWS,N_LINES,PAY,PAY2_TAIMEN,LINES,COUNTS,STRIPS,evalLine,evalGrid,spinStops,gridFromStops,CASTS_FOR,FISH,ZONES,SHOAL_BOOST,zoneOf,rollFish,mulberry32,castDist,fightInit,fightStep,BIG,rollBig,JACKPOT_MULT,MINI_MULT,GOLD_CHANCE,SILVER_CHANCE,rollJackpot};
+
+/* ===== Grafiikka: kaikki piirretään koodilla Canvas 2D:llä ===== */
+const Art = (() => {
+  const TAU = Math.PI * 2;
+  const DISPLAY_FONT = '"Bowlby One", "Arial Black", Impact, sans-serif';
+  const lg = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(s => gr.addColorStop(s[0], s[1])); return gr; };
+  const rg = (g, x0, y0, r0, x1, y1, r1, stops) => { const gr = g.createRadialGradient(x0, y0, r0, x1, y1, r1); stops.forEach(s => gr.addColorStop(s[0], s[1])); return gr; };
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function bez(p0, p1, p2, p3, n, out) { for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); } return out; }
+  function poly(g, pts, a, b) { g.beginPath(); a = a || 0; b = b == null ? pts.length - 1 : b; g.moveTo(pts[a][0], pts[a][1]); for (let i = a + 1; i <= b; i++) g.lineTo(pts[i][0], pts[i][1]); }
+
+  /* ---------- Kalat ---------- */
+  const FA = {
+    ahven: { H: 21, Hb: 15, peak: 8, pH: 4.4, headK: .72, jawK: .55, snoutY: 1, tail: 15, fork: 5, eye: [35, -5.5, 4.2], iris: ['#ffd94a', '#e07a00'],
+      body: [[0, '#1f3216'], [.28, '#55741f'], [.55, '#a9b233'], [.78, '#e3d766'], [1, '#fff6cf']], fin: ['#ff8a3a', '#d93a10'], dfin: ['#6d7f3a', '#2a3a1c'], line: '#0e1a0b' },
+    kuha: { H: 14.5, Hb: 11, peak: 6, pH: 3.8, headK: .6, jawK: .5, snoutY: 1.5, tail: 14, fork: 6, eye: [36, -4, 4.6], iris: ['#eef6ff', '#8fb2c9'],
+      body: [[0, '#2f3b36'], [.3, '#66776a'], [.58, '#a9b59c'], [.8, '#dfe5d2'], [1, '#ffffff']], fin: ['#c9c58a', '#7d7c4c'], dfin: ['#9aa286', '#3d4a40'], line: '#101816' },
+    hauki: { H: 12.5, Hb: 11, peak: -4, pH: 4.2, headK: .32, jawK: .34, snoutY: 1.5, tail: 15, fork: 6.5, eye: [31, -4.6, 3.6], iris: ['#ffe27a', '#b98a12'],
+      body: [[0, '#1f3413'], [.3, '#476a22'], [.58, '#7f9a38'], [.8, '#d9d78a'], [1, '#fffbe0']], fin: ['#d9743a', '#8a3a1a'], dfin: ['#c8703a', '#7a3418'], line: '#0c1708' },
+    taimen: { H: 15.5, Hb: 13, peak: 4, pH: 4.6, headK: .62, jawK: .52, snoutY: 1.5, tail: 15, fork: 3, eye: [36, -4.5, 3.8], iris: ['#fff4c9', '#b89a55'],
+      body: [[0, '#1f3a4f'], [.26, '#4c7089'], [.5, '#b9c9d2'], [.74, '#eef1f1'], [1, '#ffffff']], fin: ['#d6b47a', '#8f6a3a'], dfin: ['#8aa0ad', '#3c5565'], line: '#0b1820' }
+  };
+  FA.jatti = FA.hauki;
+  // Jackpot-kalat: umpimetallia, rubiinit silminä. Muoto on ahvenen, pinta kultaa tai hopeaa.
+  FA.kulta = Object.assign({}, FA.ahven, { shape: 'ahven', metal: true, eye: [35, -5.5, 4.8], body: [[0, '#9a5c06'], [.24, '#e3a11a'], [.5, '#ffd94a'], [.72, '#fff3a8'], [1, '#d9961a']], fin: ['#ffe680', '#b9770c'], dfin: ['#ffd94a', '#9a5c06'], line: '#4a2a02', scale: ['rgba(120,64,0,.34)', 'rgba(255,250,200,.5)'], rim: '#fff3a8' });
+  FA.hopea = Object.assign({}, FA.ahven, { shape: 'ahven', metal: true, eye: [35, -5.5, 4.8], body: [[0, '#56636f'], [.24, '#a3b2bf'], [.5, '#e8eef3'], [.72, '#ffffff'], [1, '#aab7c3']], fin: ['#f2f6f9', '#7f8d9a'], dfin: ['#e3eaf0', '#5d6a76'], line: '#1c2630', scale: ['rgba(40,54,68,.34)', 'rgba(255,255,255,.6)'], rim: '#ffffff' });
+
+  function bodyPath(g, A) {
+    const { H, Hb, pH, peak } = A;
+    g.beginPath(); g.moveTo(50, A.snoutY);
+    g.bezierCurveTo(45, -H * A.headK, peak + 18, -H, peak, -H);
+    g.bezierCurveTo(peak - 20, -H, -22, -pH - 1.5, -34, -pH);
+    g.lineTo(-34, pH);
+    g.bezierCurveTo(-22, pH + 1.5, -12, Hb, 4, Hb);
+    g.bezierCurveTo(24, Hb, 43, Hb * A.jawK, 50, A.snoutY);
+    g.closePath();
+  }
+  function finShape(g, pts, cols, line, rays) { // pts: [[x,y],...] sileä monikulmio
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+    g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); g.closePath();
+    let minY = 1e9, maxY = -1e9; pts.forEach(p => { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
+    g.fillStyle = lg(g, 0, minY, 0, maxY, [[0, cols[0]], [1, cols[1]]]); g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = line; g.lineJoin = 'round'; g.stroke();
+    if (rays) { g.save(); g.clip(); g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = .7; rays.forEach(r => { g.beginPath(); g.moveTo(r[0], r[1]); g.lineTo(r[2], r[3]); g.stroke(); }); g.restore(); }
+  }
+  function fanRays(ox, oy, a0, a1, len, n) { const r = []; for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (n - 1); r.push([ox, oy, ox + Math.cos(a) * len, oy + Math.sin(a) * len]); } return r; }
+
+  function drawFish(g, key) { // kala katsoo oikealle, pituus 100 yksikköä, keskipiste origossa
+    const A = FA[key], { H, Hb, pH } = A, metal = !!A.metal; key = A.shape || key; const rnd = mulberry32(key.length * 977 + 5);
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    // pyrstö
+    const t = A.tail, f = A.fork;
+    g.beginPath(); g.moveTo(-31, -pH * .9); g.quadraticCurveTo(-40, -pH - 1, -50, -t);
+    g.quadraticCurveTo(-47 + f * .3, -t * .4, -50 + f, 0); g.quadraticCurveTo(-47 + f * .3, t * .4, -50, t);
+    g.quadraticCurveTo(-40, pH + 1, -31, pH * .9); g.closePath();
+    const tailCols = key === 'ahven' ? A.fin : A.dfin;
+    g.fillStyle = lg(g, -50, 0, -30, 0, [[0, tailCols[1]], [1, tailCols[0]]]); g.fill(); g.lineWidth = 1.5; g.strokeStyle = A.line; g.stroke();
+    g.save(); g.clip(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .7;
+    for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(-31, i * .8); g.lineTo(-52, i * 4.2); g.stroke(); }
+    if (key === 'hauki' || key === 'jatti') { g.fillStyle = 'rgba(30,20,8,.55)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(-36 - rnd() * 12, (rnd() - .5) * 22, 1.6, 1, 0, 0, TAU); g.fill(); } }
+    g.restore();
+    // selkäevät
+    if (key === 'ahven' || key === 'kuha') {
+      const sp = key === 'ahven' ? [9, 12.5, 14, 13.5, 12, 9.5, 6] : [6, 9, 10, 9.5, 8, 6, 4];
+      const x0 = A.peak + 15, step = key === 'ahven' ? 4.1 : 3.9, pts = [[x0 + 2, -H * .7]], rays = [];
+      sp.forEach((h, i) => { const x = x0 - i * step; pts.push([x - .6, -H - h]); pts.push([x - step * .62, -H - h * .66]); rays.push([x + 1.5, -H * .7, x - .6, -H - h]); });
+      pts.push([x0 - sp.length * step - 1, -H * .7]);
+      g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+      g.fillStyle = lg(g, 0, -H - 14, 0, -H, [[0, A.dfin[0]], [1, A.dfin[1]]]); g.fill(); g.lineWidth = 1.4; g.strokeStyle = A.line; g.stroke();
+      g.strokeStyle = 'rgba(10,16,8,.7)'; g.lineWidth = 1; rays.forEach(r => { g.beginPath(); g.moveTo(r[0], r[1]); g.lineTo(r[2], r[3]); g.stroke(); });
+      if (key === 'ahven' && !metal) { g.fillStyle = 'rgba(8,10,6,.85)'; g.beginPath(); g.ellipse(x0 - 5.6 * step, -H - 4, 2.4, 3, 0, 0, TAU); g.fill(); }
+      else { g.fillStyle = 'rgba(20,26,22,.6)'; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(x0 - 1 - i * step, -H - 2.5 - j * 3.2, .8, 0, TAU); g.fill(); } }
+      const bx = x0 - sp.length * step - 3;
+      finShape(g, [[bx, -H * .6], [bx - 2, -H * .78 - 9], [bx - 13, -pH - 9], [bx - 17, -pH - 1], [bx - 17, -pH + 2]], key === 'ahven' && !metal ? ['#b9b34a', '#55651f'] : A.dfin, A.line, fanRays(bx - 4, -pH, -2.6, -1.2, 16, 7));
+    } else if (key === 'taimen') {
+      finShape(g, [[10, -H * .7], [8, -H - 11], [-4, -H - 8], [-9, -H * .75], [-9, -H * .5]], A.dfin, A.line, fanRays(2, -H * .6, -2.2, -1.0, 16, 7));
+      finShape(g, [[-21, -pH - 1.5], [-23, -pH - 6], [-27, -pH - 4.5], [-27, -pH]], ['#c9a273', '#7b5a36'], A.line);
+    } else {
+      finShape(g, [[-11, -H * .55], [-13, -H - 4], [-24, -pH - 8.5], [-30, -pH - 2], [-30, -pH + 1]], A.dfin, A.line, fanRays(-18, -pH, -2.6, -1.1, 15, 7));
+    }
+    // peräevä ja vatsaevä
+    const ax = key === 'hauki' || key === 'jatti' ? -12 : -9;
+    finShape(g, [[ax, Hb * .55], [ax - 3, Hb + 8], [ax - 13, pH + 8], [ax - 17, pH + 1], [ax - 16, pH - 2]], A.fin, A.line, fanRays(ax - 6, pH, 1.2, 2.6, 15, 6));
+    const px = key === 'hauki' || key === 'jatti' ? 2 : 14;
+    finShape(g, [[px + 4, Hb * .7], [px + 1, Hb + 9], [px - 9, Hb + 7], [px - 7, Hb * .6]], A.fin, A.line, fanRays(px, Hb * .7, 1.3, 2.4, 13, 5));
+    // runko
+    bodyPath(g, A); g.fillStyle = lg(g, 0, -H, 0, Hb, A.body); g.fill();
+    g.save(); bodyPath(g, A); g.clip();
+    // suomukuvio
+    g.strokeStyle = metal ? A.scale[0] : 'rgba(0,0,0,.09)'; g.lineWidth = metal ? .7 : .5;
+    for (let yy = -H; yy < Hb; yy += 2.6) for (let xx = -34 + ((yy / 2.6) & 1 ? 1.6 : 0); xx < 24; xx += 3.2) { g.beginPath(); g.arc(xx, yy, 1.7, -1.1, 1.1); g.stroke(); }
+    if (metal) { // kaiverretut suomut ja kiillotetun metallin heijastukset
+      g.strokeStyle = A.scale[1]; g.lineWidth = .5;
+      for (let yy = -H; yy < Hb; yy += 2.6) for (let xx = -34.6 + ((yy / 2.6) & 1 ? 1.6 : 0); xx < 24; xx += 3.2) { g.beginPath(); g.arc(xx, yy, 1.7, -1.1, 1.1); g.stroke(); }
+      g.save(); g.rotate(-.5); [[-22, 9, .5], [2, 5, .32], [22, 3.4, .42]].forEach(b => { g.fillStyle = lg(g, b[0] - b[1], 0, b[0] + b[1], 0, [[0, 'rgba(255,255,255,0)'], [.5, `rgba(255,255,255,${b[2]})`], [1, 'rgba(255,255,255,0)']]); g.fillRect(b[0] - b[1], -60, b[1] * 2, 120); }); g.restore();
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(6, -H * .56, 24, H * .09, -.04, 0, TAU); g.fill();
+      g.fillStyle = A.rim; [[-12, -H * .2, 1], [18, 4, .8], [-26, 1, .7], [30, -H * .5, .6]].forEach(q => { g.save(); g.translate(q[0], q[1]); g.scale(q[2], q[2]); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -5); g.lineTo(1, -1); g.lineTo(0, 0); g.lineTo(-1, -1); g.fill(); } g.restore(); });
+    } else if (key === 'ahven') {
+      g.fillStyle = 'rgba(14,24,10,.74)';
+      for (let i = 0; i < 6; i++) { const x = 20 - i * 9.6, w = 3 - i * .12; g.beginPath(); g.moveTo(x - w, -H - 2); g.lineTo(x + w, -H - 2); g.quadraticCurveTo(x + w * .6 - 1, 0, x - 1.6, Hb * .5 - i * .9); g.quadraticCurveTo(x - w * .9 - 1, 0, x - w, -H - 2); g.fill(); }
+    } else if (key === 'kuha') {
+      g.fillStyle = 'rgba(24,32,28,.34)';
+      for (let i = 0; i < 9; i++) { const x = 22 - i * 6.6 + (rnd() - .5) * 2, w = 1.6 + rnd() * 1.6, d = Hb * (.05 + rnd() * .35); g.beginPath(); g.moveTo(x - w, -H - 1); g.lineTo(x + w, -H - 1); g.lineTo(x + w * .3 - 1.5, d); g.lineTo(x - w * .5 - 1.5, d); g.fill(); }
+      g.fillStyle = 'rgba(20,28,24,.3)'; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc(-32 + rnd() * 60, -H + rnd() * H * 1.0, .5 + rnd() * .5, 0, TAU); g.fill(); }
+    } else if (key === 'hauki' || key === 'jatti') {
+      g.fillStyle = 'rgba(244,238,160,.82)';
+      for (let i = 0; i < 54; i++) { const x = -33 + rnd() * 60, y = -H * .82 + rnd() * (H * .82 + Hb * .45); g.beginPath(); g.ellipse(x, y, 1.3 + rnd() * 1.2, .7 + rnd() * .5, (rnd() - .5) * .4, 0, TAU); g.fill(); }
+    } else {
+      for (let i = 0; i < 58; i++) { const x = -33 + rnd() * 70, y = -H * .9 + rnd() * (H * .9 + Hb * .25), r = .7 + rnd() * .9;
+        if (rnd() < .3) { g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x, y, r + .9, 0, TAU); g.fill(); }
+        g.fillStyle = 'rgba(12,18,24,.85)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(226,60,50,.9)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(-28 + i * 8 + rnd() * 3, 1 + (rnd() - .5) * 5, 1, 0, TAU); g.fill(); }
+      g.fillStyle = lg(g, 0, -4, 0, 6, [[0, 'rgba(255,150,170,0)'], [.5, 'rgba(255,150,170,.22)'], [1, 'rgba(255,150,170,0)']]); g.fillRect(-40, -4, 80, 10);
+    }
+    // kylkiviiva, kiilto ja varjostus
+    g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = .7; g.beginPath(); g.moveTo(24, -1.5); g.quadraticCurveTo(-5, -4, -34, 0); g.stroke();
+    g.fillStyle = lg(g, 0, -H, 0, -H * .1, [[0, 'rgba(255,255,255,0)'], [.45, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,0)']]);
+    g.beginPath(); g.ellipse(4, -H * .5, 34, H * .26, -.03, 0, TAU); g.fill();
+    g.fillStyle = lg(g, 0, Hb * .3, 0, Hb + 1, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.2)']]); g.fillRect(-40, 0, 95, Hb + 2);
+    // kiduskansi
+    g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = 1.2; g.beginPath(); g.arc(13, 0, (H + Hb) * .52, -.92, .92); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = .8; g.beginPath(); g.arc(14.2, 0, (H + Hb) * .52, -.8, .8); g.stroke();
+    g.restore();
+    bodyPath(g, A); g.lineWidth = 1.9; g.strokeStyle = A.line; g.stroke();
+    // rintaevä
+    const fx = key === 'hauki' || key === 'jatti' ? 14 : 19;
+    finShape(g, [[fx, 3], [fx - 3, 11], [fx - 13, 10], [fx - 12, 4], [fx - 6, 2]], [A.fin[0], A.fin[1]], A.line, fanRays(fx, 3, 2.0, 3.0, 13, 5));
+    // suu
+    g.strokeStyle = A.line; g.lineWidth = 1.3; g.beginPath(); g.moveTo(50, A.snoutY); g.quadraticCurveTo(45, A.snoutY + 2.6, 39, A.snoutY + 2.2); g.stroke();
+    if (key === 'kuha') { g.fillStyle = '#fff'; [[47, 2.2], [44.5, 3.2]].forEach(p => { g.beginPath(); g.moveTo(p[0] - .8, p[1]); g.lineTo(p[0] + .8, p[1]); g.lineTo(p[0], p[1] + 2.4); g.fill(); }); }
+    // silmä
+    const [ex, ey, er] = A.eye;
+    if (metal) { // rubiinisilmä: hiottu punainen jalokivi metallikehyksessä
+      g.fillStyle = A.line; g.beginPath(); g.arc(ex, ey, er + 1.9, 0, TAU); g.fill();
+      g.fillStyle = lg(g, ex - er, ey - er, ex + er, ey + er, [[0, A.rim], [.5, A.body[1][1]], [1, A.body[0][1]]]); g.beginPath(); g.arc(ex, ey, er + 1.2, 0, TAU); g.fill();
+      g.fillStyle = rg(g, ex - er * .3, ey - er * .35, .3, ex, ey, er, [[0, '#ff8fa0'], [.35, '#e8102e'], [1, '#5c000f']]); g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.fill();
+      g.strokeStyle = '#3a0008'; g.lineWidth = .5; g.stroke();
+      g.save(); g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.clip();
+      g.fillStyle = 'rgba(255,190,200,.55)'; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - er, ey - er * .2); g.lineTo(ex - er * .2, ey - er); g.fill();
+      g.fillStyle = 'rgba(60,0,10,.45)'; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + er, ey + er * .2); g.lineTo(ex + er * .2, ey + er); g.fill();
+      g.strokeStyle = 'rgba(255,220,225,.5)'; g.lineWidth = .4; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(i * TAU / 6 + .3) * er, ey + Math.sin(i * TAU / 6 + .3) * er); g.stroke(); }
+      g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - er * .34, ey - er * .38, er * .24, 0, TAU); g.fill();
+      g.restore(); return;
+    }
+    g.fillStyle = A.line; g.beginPath(); g.arc(ex, ey, er + .9, 0, TAU); g.fill();
+    g.fillStyle = rg(g, ex - 1, ey - 1, .5, ex, ey, er, [[0, A.iris[0]], [1, A.iris[1]]]); g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.fill();
+    g.fillStyle = '#05080a'; g.beginPath(); g.arc(ex + .3, ey, er * .56, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - er * .3, ey - er * .36, er * .26, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  /* ---------- Symbolit (laatikko ±50) ---------- */
+  function medal(g, c1, c2, rim) {
+    g.fillStyle = lg(g, -30, -44, 30, 44, [[0, '#fff3b0'], [.35, '#f2c14e'], [.7, '#b8791a'], [1, '#6e430a']]);
+    g.beginPath(); g.arc(0, 0, 40, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(40,20,0,.75)'; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = rg(g, -10, -14, 4, 0, 0, 40 - rim, [[0, c1], [1, c2]]); g.beginPath(); g.arc(0, 0, 40 - rim, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.6; g.stroke();
+    g.save(); g.beginPath(); g.arc(0, 0, 39 - rim, 0, TAU); g.clip();
+    g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1.4;
+    [[-6, 22, 30, 7], [8, 30, 22, 5], [-14, -24, 20, 5]].forEach(e => { g.beginPath(); g.ellipse(e[0], e[1], e[2], e[3], 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); });
+    g.fillStyle = 'rgba(255,255,255,.22)'; [[-22, 6, 2.2], [-26, -2, 1.3], [24, -18, 1.8], [20, -26, 1.1]].forEach(b => { g.beginPath(); g.arc(b[0], b[1], b[2], 0, TAU); g.fill(); });
+    g.restore();
+  }
+  const steel = (g, x0, x1) => lg(g, x0, 0, x1, 0, [[0, '#f6fcff'], [.45, '#a9bfce'], [1, '#4a6074']]);
+  function treble(g, x, y, s) { // kolmihaarakoukku
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = 'round';
+    const draw = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 8); g.stroke();
+      [-1, 1].forEach(d => { g.beginPath(); g.moveTo(0, 7); g.bezierCurveTo(0, 15, d * 8, 15, d * 7.5, 7); g.stroke(); });
+      g.beginPath(); g.moveTo(0, 7); g.lineTo(0, 13); g.stroke(); };
+    draw(3.4, '#0d1b26'); draw(1.7, '#c3d3de');
+    g.strokeStyle = '#0d1b26'; g.lineWidth = 1.3; g.beginPath(); g.arc(0, -2, 2.2, 0, TAU); g.stroke();
+    g.restore();
+  }
+  function ribbon(g, text, y, cols, txtCols) {
+    g.save(); g.translate(0, y); g.rotate(-.07);
+    g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, -43, -9.5, 86, 24, 5); g.fill();
+    g.fillStyle = lg(g, 0, -12, 0, 12, [[0, cols[0]], [1, cols[1]]]); rr(g, -44, -12, 88, 24, 5); g.fill();
+    g.strokeStyle = '#ffe9a3'; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = 'rgba(40,10,0,.7)'; g.lineWidth = .8; rr(g, -45, -13, 90, 26, 6); g.stroke();
+    g.font = '19px ' + DISPLAY_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = 4; g.strokeStyle = 'rgba(40,12,0,.9)'; g.strokeText(text, 0, 1.2);
+    g.fillStyle = lg(g, 0, -8, 0, 9, [[0, txtCols[0]], [1, txtCols[1]]]); g.fillText(text, 0, 1.2);
+    g.restore();
+  }
+
+  const SYMBOL_DRAW = [
+    // 0 Mato
+    g => { const pts = []; bez([-33, 12], [-32, -30], [-5, -32], [-3, -4], 26, pts); bez([-3, -4], [-1, 22], [26, 26], [30, -4], 26, pts); bez([30, -4], [31, -14], [28, -23], [22, -27], 12, pts);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      poly(g, pts); g.lineWidth = 19; g.strokeStyle = '#3d0f1c'; g.stroke();
+      poly(g, pts); g.lineWidth = 15.5; g.strokeStyle = lg(g, 0, -34, 0, 30, [[0, '#ffa4b2'], [.5, '#e9627a'], [1, '#a92c4c']]); g.stroke();
+      poly(g, pts, 9, 17); g.lineWidth = 15.5; g.strokeStyle = lg(g, 0, -34, 0, 30, [[0, '#ffd3d8'], [1, '#f08fa0']]); g.lineCap = 'butt'; g.stroke(); g.lineCap = 'round';
+      g.strokeStyle = 'rgba(110,20,45,.42)'; g.lineWidth = 1.1;
+      for (let i = 3; i < pts.length - 3; i += 3) { if (i >= 9 && i <= 17) continue; const dx = pts[i + 1][0] - pts[i - 1][0], dy = pts[i + 1][1] - pts[i - 1][1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * 6.4, ny = dx / l * 6.4; g.beginPath(); g.moveTo(pts[i][0] - nx, pts[i][1] - ny); g.lineTo(pts[i][0] + nx, pts[i][1] + ny); g.stroke(); }
+      const hl = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (ny > 0) { nx = -nx; ny = -ny; } return [p[0] + nx * 3.6, p[1] + ny * 3.6]; });
+      poly(g, hl, 3, hl.length - 4); g.lineWidth = 3.2; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke(); },
+    // 1 Koukku
+    g => { g.save(); g.rotate(.16); g.scale(1.32, 1.32); g.translate(6, 8); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1; g.beginPath(); g.moveTo(6, -36); g.bezierCurveTo(8, -46, -2, -50, -12, -62); g.stroke();
+      const path = () => { g.beginPath(); g.moveTo(6, -29); g.lineTo(6, 8); g.arc(-8, 8, 14, 0, Math.PI, false); g.lineTo(-22, -7); };
+      path(); g.lineWidth = 9.4; g.strokeStyle = '#0d1b26'; g.stroke();
+      g.beginPath(); g.moveTo(-26, -6); g.lineTo(-22, -24); g.lineTo(-18, -6); g.closePath(); g.fillStyle = '#0d1b26'; g.fill(); g.lineWidth = 2.6; g.stroke();
+      g.beginPath(); g.moveTo(-20, -13); g.lineTo(-11.5, -3); g.lineTo(-20, -4); g.closePath(); g.fill(); g.lineWidth = 2.6; g.stroke();
+      g.beginPath(); g.arc(6, -34, 5, 0, TAU); g.lineWidth = 6.6; g.stroke();
+      path(); g.lineWidth = 6; g.strokeStyle = steel(g, -24, 10); g.stroke();
+      g.beginPath(); g.moveTo(-24.2, -7); g.lineTo(-22, -21); g.lineTo(-19.8, -7); g.closePath(); g.fillStyle = '#c9d8e3'; g.fill();
+      g.beginPath(); g.moveTo(-19.6, -10.5); g.lineTo(-14, -4.4); g.lineTo(-19.6, -5.4); g.closePath(); g.fillStyle = '#9db4c4'; g.fill();
+      g.beginPath(); g.arc(6, -34, 5, 0, TAU); g.lineWidth = 3.4; g.strokeStyle = '#c9d8e3'; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(4.6, -27); g.lineTo(4.6, 7); g.stroke();
+      g.beginPath(); g.arc(-8, 8, 15.4, .5, 2.2); g.stroke();
+      g.fillStyle = '#fff'; g.translate(-22, -23); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -7); g.lineTo(1.3, -1.3); g.lineTo(0, 0); g.lineTo(-1.3, -1.3); g.fill(); }
+      g.restore(); },
+    // 2 Koho
+    g => { g.save(); g.rotate(.3); g.translate(0, 3);
+      g.lineCap = 'round'; g.strokeStyle = '#1b1208'; g.lineWidth = 7.4; g.beginPath(); g.moveTo(0, -24); g.lineTo(0, -45); g.stroke(); g.lineWidth = 6.4; g.beginPath(); g.moveTo(0, 26); g.lineTo(0, 39); g.stroke();
+      g.strokeStyle = '#ffd43a'; g.lineWidth = 4.6; g.beginPath(); g.moveTo(0, -24); g.lineTo(0, -45); g.stroke();
+      g.strokeStyle = '#ff4a2e'; g.beginPath(); g.moveTo(0, -39); g.lineTo(0, -45); g.stroke();
+      g.strokeStyle = '#5c6a72'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(0, 26); g.lineTo(0, 39); g.stroke();
+      g.strokeStyle = '#1b1208'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 43, 3, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(0, 0, 27, 0, TAU); g.fillStyle = '#2a0906'; g.fill();
+      g.save(); g.beginPath(); g.arc(0, 0, 25, 0, TAU); g.clip();
+      g.fillStyle = rg(g, -8, 10, 2, 0, 4, 30, [[0, '#ffffff'], [.6, '#dfe7ec'], [1, '#8698a4']]); g.fillRect(-30, -30, 60, 60);
+      g.beginPath(); g.rect(-30, -30, 60, 30); g.ellipse(0, 0, 25, 6, 0, 0, Math.PI); g.fillStyle = rg(g, -9, -12, 2, 0, -4, 30, [[0, '#ff8f6e'], [.45, '#e8301c'], [1, '#7d0f06']]); g.fill();
+      g.strokeStyle = 'rgba(60,8,4,.55)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, 25, 6, 0, 0, Math.PI); g.stroke();
+      g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(6, 16, 22, 12, 0, 0, TAU); g.fill();
+      g.restore();
+      g.save(); g.rotate(-.5); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-5, -14, 5, 9, 0, 0, TAU); g.fill(); g.restore();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(-15, -5, 2, 0, TAU); g.fill();
+      g.restore(); },
+    // 3 Jigi
+    g => { g.save(); g.rotate(-.36); g.translate(-2, 2); g.lineCap = 'round'; g.lineJoin = 'round';
+      const hook = () => { g.beginPath(); g.moveTo(-2, -4); g.bezierCurveTo(-14, -26, 3, -33, 8, -19); };
+      hook(); g.strokeStyle = '#0d1b26'; g.lineWidth = 5; g.stroke(); hook(); g.strokeStyle = '#c3d3de'; g.lineWidth = 2.6; g.stroke();
+      g.fillStyle = '#0d1b26'; g.beginPath(); g.moveTo(5.5, -19.5); g.lineTo(9.6, -25); g.lineTo(10.6, -18.5); g.fill();
+      // pyrstö
+      g.strokeStyle = '#23400a'; g.lineWidth = 5.4; g.beginPath(); g.moveTo(-26, 0); g.quadraticCurveTo(-33, -1, -37, 4); g.stroke();
+      g.strokeStyle = '#a7dc1c'; g.lineWidth = 3.2; g.stroke();
+      g.save(); g.translate(-41, 8); g.rotate(.5); g.beginPath(); g.ellipse(0, 0, 6.5, 10, 0, 0, TAU); g.fillStyle = lg(g, -6, -8, 6, 8, [[0, '#f6ff8a'], [1, '#6ea80e']]); g.fill(); g.strokeStyle = '#23400a'; g.lineWidth = 1.6; g.stroke(); g.restore();
+      // rihlattu runko
+      for (let i = 8; i >= 0; i--) { const x = 15 - i * 5.1, ry = 11.5 - i * .85; g.beginPath(); g.ellipse(x, 0, 4.4, ry, 0, 0, TAU); g.fillStyle = lg(g, 0, -ry, 0, ry, [[0, '#fbffa0'], [.45, '#c4ee22'], [1, '#5a9208']]); g.fill(); g.strokeStyle = '#23400a'; g.lineWidth = 1.3; g.stroke(); }
+      const r = mulberry32(31); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(-24 + r() * 38, (r() - .5) * 9, .7, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(-4, -5.5, 19, 2.2, .04, 0, TAU); g.fill();
+      // lyijypää
+      g.strokeStyle = '#0d1b26'; g.lineWidth = 1.6; g.beginPath(); g.arc(26, -15, 3.2, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(26, 0, 12.5, 0, TAU); g.fillStyle = rg(g, 22, -5, 1, 26, 0, 13, [[0, '#f4f8fa'], [.5, '#8d9aa3'], [1, '#353f47']]); g.fill(); g.strokeStyle = '#11181d'; g.lineWidth = 1.8; g.stroke();
+      g.fillStyle = '#ffd43a'; g.beginPath(); g.arc(29, -2, 4.4, 0, TAU); g.fill(); g.strokeStyle = '#11181d'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(29.6, -2, 2.2, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(28, -3.4, 1, 0, TAU); g.fill();
+      g.restore(); },
+    // 4 Vaappu
+    g => { g.save(); g.rotate(-.2); g.translate(-3, -6); g.lineJoin = 'round';
+      treble(g, 2, 15, 1.15); treble(g, -37, 3, 1.15);
+      g.beginPath(); g.moveTo(21, 6); g.lineTo(30, 2); g.lineTo(48, 17); g.lineTo(40, 21); g.closePath(); g.fillStyle = lg(g, 22, 4, 46, 20, [[0, 'rgba(150,215,255,.75)'], [1, 'rgba(235,250,255,.4)']]); g.fill(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.5; g.stroke();
+      g.strokeStyle = '#0d1b26'; g.lineWidth = 1.5; g.beginPath(); g.arc(35, -4, 3, 0, TAU); g.stroke();
+      const body = () => { g.beginPath(); g.moveTo(33, -1); g.bezierCurveTo(26, -15, -8, -17, -37, -4); g.bezierCurveTo(-39, -2, -39, 2, -37, 3); g.bezierCurveTo(-14, 19, 20, 18, 33, -1); g.closePath(); };
+      body(); g.fillStyle = lg(g, 0, -14, 0, 15, [[0, '#0f2f8f'], [.3, '#2e6fe0'], [.5, '#dff0ff'], [.7, '#ffd9a0'], [1, '#ff7a12']]); g.fill();
+      g.save(); body(); g.clip();
+      g.strokeStyle = 'rgba(10,30,90,.22)'; g.lineWidth = .6; for (let x = -40; x < 22; x += 3.4) for (let y = -6; y < 8; y += 3) { g.beginPath(); g.arc(x + ((y / 3) & 1 ? 1.7 : 0), y, 1.9, -1.1, 1.1); g.stroke(); }
+      g.fillStyle = 'rgba(8,20,70,.55)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(10 - i * 8.4, -9, 2.4, 5.5, .3, 0, TAU); g.fill(); }
+      g.strokeStyle = '#e02a1a'; g.lineWidth = 2.2; g.beginPath(); g.arc(8, 0, 12, -.7, .8); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-4, -9.5, 26, 2.2, -.06, 0, TAU); g.fill();
+      g.restore(); body(); g.strokeStyle = '#08142e'; g.lineWidth = 1.9; g.stroke();
+      g.fillStyle = '#08142e'; g.beginPath(); g.arc(21, -3, 5.6, 0, TAU); g.fill(); g.fillStyle = '#fff36a'; g.beginPath(); g.arc(21, -3, 4.6, 0, TAU); g.fill();
+      g.fillStyle = '#050505'; g.beginPath(); g.arc(21.6, -3, 2.5, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(19.8, -4.6, 1.1, 0, TAU); g.fill();
+      g.restore(); },
+    // 5–8 kalat mitaleissa
+    g => { medal(g, '#3fd0a6', '#0b4a44', 4); g.save(); g.rotate(-.24); g.scale(.96, .96); drawFish(g, 'ahven'); g.restore(); },
+    g => { medal(g, '#62a8f2', '#152e63', 4.5); g.save(); g.rotate(-.22); g.scale(.98, .98); g.translate(0, 1); drawFish(g, 'kuha'); g.restore(); },
+    g => { medal(g, '#ffa25a', '#7d2414', 5); g.save(); g.rotate(-.22); g.scale(1, 1); g.translate(0, 1); drawFish(g, 'hauki'); g.restore(); },
+    g => { medal(g, '#d07cf0', '#3d1560', 6); g.save(); g.rotate(-.24); g.scale(.98, .98); drawFish(g, 'taimen'); g.restore();
+      g.fillStyle = '#fff8cf'; [[-30, -30, 1], [31, 27, .8], [34, -22, .6]].forEach(s => { g.save(); g.translate(s[0], s[1]); g.scale(s[2], s[2]); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -8); g.lineTo(1.6, -1.6); g.lineTo(0, 0); g.lineTo(-1.6, -1.6); g.fill(); } g.restore(); }); },
+    // 9 Wild: kultalippa
+    g => { g.fillStyle = rg(g, 0, 0, 4, 0, 0, 48, [[0, 'rgba(255,224,110,.75)'], [.6, 'rgba(255,170,40,.25)'], [1, 'rgba(255,170,40,0)']]); g.beginPath(); g.arc(0, 0, 48, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,236,150,.3)'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - .09) * 49, Math.sin(a - .09) * 49); g.lineTo(Math.cos(a + .09) * 49, Math.sin(a + .09) * 49); g.fill(); }
+      g.save(); g.rotate(.26); g.translate(0, -7);
+      treble(g, 0, 31, 1.2);
+      g.strokeStyle = '#0d1b26'; g.lineWidth = 3.2; g.beginPath(); g.arc(0, -35, 4, 0, TAU); g.stroke(); g.strokeStyle = '#dfe9f0'; g.lineWidth = 1.5; g.stroke();
+      const sp = () => { g.beginPath(); g.moveTo(0, -32); g.bezierCurveTo(9, -30, 19, -4, 18, 10); g.bezierCurveTo(17, 24, 8, 31, 0, 31); g.bezierCurveTo(-8, 31, -17, 24, -18, 10); g.bezierCurveTo(-19, -4, -9, -30, 0, -32); g.closePath(); };
+      sp(); g.fillStyle = lg(g, -18, -28, 18, 30, [[0, '#fffbd6'], [.3, '#ffd83d'], [.62, '#eb9d10'], [1, '#7a4302']]); g.fill();
+      g.save(); sp(); g.clip(); const r = mulberry32(8);
+      for (let i = 0; i < 26; i++) { const x = (r() - .5) * 34, y = -28 + r() * 58, rad = 1.6 + r() * 2.2; g.fillStyle = 'rgba(120,60,0,.18)'; g.beginPath(); g.arc(x + .6, y + .6, rad, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,220,.3)'; g.beginPath(); g.arc(x - .4, y - .4, rad * .8, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-7, -6, 3.4, 20, .16, 0, TAU); g.fill();
+      g.restore(); sp(); g.strokeStyle = '#4a2a02'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#e8301c'; g.beginPath(); g.arc(0, -24, 3, 0, TAU); g.fill(); g.strokeStyle = '#4a0a04'; g.lineWidth = 1; g.stroke();
+      g.restore();
+      ribbon(g, 'WILD', 14, ['#f0553a', '#96180e'], ['#fffdf0', '#ffd96a']); },
+    // 10 Bonus: kela
+    g => { g.fillStyle = rg(g, 0, -4, 6, 0, -4, 48, [[0, 'rgba(120,255,240,.7)'], [.6, 'rgba(40,200,210,.22)'], [1, 'rgba(40,200,210,0)']]); g.beginPath(); g.arc(0, -4, 48, 0, TAU); g.fill();
+      g.save(); g.translate(0, -8);
+      g.beginPath(); g.arc(0, 0, 33, 0, TAU); g.fillStyle = lg(g, -20, -30, 20, 30, [[0, '#fff3b0'], [.4, '#f2c14e'], [1, '#7a4a08']]); g.fill(); g.strokeStyle = '#2a1802'; g.lineWidth = 1.6; g.stroke();
+      g.beginPath(); g.arc(0, 0, 28.5, 0, TAU); g.fillStyle = rg(g, -8, -10, 2, 0, 0, 29, [[0, '#6f858e'], [1, '#18242a']]); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.2; g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, x = Math.cos(a) * 18.5, y = Math.sin(a) * 18.5; g.beginPath(); g.arc(x, y, 5.2, 0, TAU); g.fillStyle = '#081014'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.stroke(); g.save(); g.clip(); g.strokeStyle = '#d7f25a'; g.lineWidth = 1.1; for (let k = -6; k <= 6; k += 2.2) { g.beginPath(); g.moveTo(x - 6, y + k + 1.6); g.lineTo(x + 6, y + k - 1.6); g.stroke(); } g.restore(); }
+      g.strokeStyle = '#11181d'; g.lineWidth = 8.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(22, -21); g.stroke();
+      g.strokeStyle = lg(g, 0, 0, 22, -21, [[0, '#eef4f7'], [1, '#8696a0']]); g.lineWidth = 5.4; g.stroke();
+      g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fillStyle = rg(g, -3, -3, 1, 0, 0, 9, [[0, '#fff8cf'], [.6, '#f2c14e'], [1, '#8a5608']]); g.fill(); g.strokeStyle = '#2a1802'; g.lineWidth = 1.3; g.stroke();
+      g.beginPath(); g.arc(23, -22, 7.4, 0, TAU); g.fillStyle = rg(g, 21, -25, 1, 23, -22, 8, [[0, '#ff9a7a'], [.5, '#d8321c'], [1, '#6a0e06']]); g.fill(); g.strokeStyle = '#2a0604'; g.lineWidth = 1.4; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(20.6, -24.6, 1.8, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 30.8, -2.4, -1.2); g.stroke();
+      g.restore();
+      ribbon(g, 'BONUS', 27, ['#22b8a8', '#0a4f66'], ['#fffdf0', '#ffe07a']); }
+  ];
+
+  // Piirtää symbolin spriteksi (px × px) pehmeällä varjolla
+  function symbolSprite(i, px) {
+    const tmp = mk(px, px), t = tmp.getContext('2d');
+    t.translate(px / 2, px / 2); t.scale(px / 108, px / 108); SYMBOL_DRAW[i](t);
+    const c = mk(px, px), g = c.getContext('2d');
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = px * .06; g.shadowOffsetY = px * .035; g.drawImage(tmp, 0, 0);
+    return c;
+  }
+  function blurSprite(src) { // pystysuuntainen liike-epäterävyys
+    const c = mk(src.width, src.height), g = c.getContext('2d'), n = 9, d = src.height * .22;
+    g.globalAlpha = 1.7 / n; for (let k = 0; k < n; k++) g.drawImage(src, 0, (k / (n - 1) - .5) * d);
+    return c;
+  }
+  function fishSprite(key, w) { // iso kala saaliskorttiin
+    const h = w * .62, c = mk(w, h), g = c.getContext('2d'); g.translate(w / 2, h / 2); g.scale(w / 112, w / 112); drawFish(g, key); return c;
+  }
+
+  /* ---------- Maisema ---------- */
+  function spruceLine(g, w, base, hMin, hMax, gap, col, rnd) {
+    g.fillStyle = col; g.beginPath(); g.moveTo(-5, base + 2);
+    let x = -5;
+    while (x < w + 10) { const th = hMin + rnd() * (hMax - hMin), hw = th * (.2 + rnd() * .06);
+      g.lineTo(x - hw, base); const tiers = 4;
+      for (let k = 0; k < tiers; k++) { const y0 = base - th * (k / tiers), y1 = base - th * ((k + 1) / tiers), wk = hw * (1 - k / tiers); g.lineTo(x - wk, y0 - (k ? 0 : 0)); g.lineTo(x - wk * .45, y1); }
+      g.lineTo(x, base - th - 1);
+      for (let k = tiers - 1; k >= 0; k--) { const y0 = base - th * (k / tiers), y1 = base - th * ((k + 1) / tiers), wk = hw * (1 - k / tiers); g.lineTo(x + wk * .45, y1); g.lineTo(x + wk, y0); }
+      x += gap * (.55 + rnd() * .9); }
+    g.lineTo(w + 5, base + 2); g.closePath(); g.fill();
+  }
+  // Staattinen kesäyön järvimaisema; hz = horisontin y
+  function buildScene(w, h, hz, dpr) {
+    const c = mk(w * dpr, h * dpr), g = c.getContext('2d'); g.scale(dpr, dpr);
+    const rnd = mulberry32(2026), sunX = w * .7, sunY = hz - Math.max(14, hz * .1);
+    g.fillStyle = lg(g, 0, 0, 0, hz, [[0, '#0d2140'], [.3, '#22416e'], [.55, '#5e5f90'], [.74, '#c9727a'], [.88, '#f7a35c'], [1, '#ffd98c']]); g.fillRect(0, 0, w, hz + 1);
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 26; i++) { g.globalAlpha = .15 + rnd() * .4; g.beginPath(); g.arc(rnd() * w, rnd() * hz * .34, .5 + rnd() * .6, 0, TAU); g.fill(); } g.globalAlpha = 1;
+    g.fillStyle = rg(g, sunX, sunY, 2, sunX, sunY, Math.max(w, hz) * .7, [[0, 'rgba(255,236,170,.95)'], [.12, 'rgba(255,196,110,.55)'], [.4, 'rgba(255,140,90,.18)'], [1, 'rgba(255,140,90,0)']]); g.fillRect(0, 0, w, hz + 1);
+    const sr = Math.max(13, w * .042); g.fillStyle = rg(g, sunX, sunY, 1, sunX, sunY, sr, [[0, '#fffdf0'], [.7, '#fff0b8'], [1, '#ffd98a']]); g.beginPath(); g.arc(sunX, sunY, sr, 0, TAU); g.fill();
+    // pilvet
+    for (let i = 0; i < 9; i++) { const cx = rnd() * w, cy = hz * (.28 + rnd() * .5), cw = w * (.18 + rnd() * .32), ch = 3 + rnd() * 6;
+      for (let k = 0; k < 5; k++) { const ox = cx + (rnd() - .5) * cw * .7, oy = cy + (rnd() - .5) * ch, rw = cw * (.3 + rnd() * .3);
+        g.save(); g.translate(ox, oy); g.scale(1, ch / rw * 1.2); g.fillStyle = rg(g, 0, 0, 0, 0, 0, rw, [[0, cy > hz * .55 ? 'rgba(255,190,150,.5)' : 'rgba(190,160,200,.34)'], [1, 'rgba(255,190,150,0)']]); g.beginPath(); g.arc(0, 0, rw, 0, TAU); g.fill(); g.restore(); } }
+    // kaukaiset vaarat ja metsänrajat
+    g.fillStyle = '#6f6a94'; g.beginPath(); g.moveTo(0, hz); for (let x = 0; x <= w; x += 6) g.lineTo(x, hz - 9 - Math.sin(x * .011 + 1) * 5 - Math.sin(x * .027) * 3); g.lineTo(w, hz); g.fill();
+    spruceLine(g, w, hz, 6, 12, 5, '#3d4767', rnd);
+    g.fillStyle = 'rgba(255,200,140,.16)'; g.fillRect(0, hz - 14, w, 14);
+    // niemi vasemmalla, saari oikealla
+    const tree = mk(w, 70), tg = tree.getContext('2d');
+    tg.save(); tg.beginPath(); tg.moveTo(0, 70); tg.lineTo(0, 0); tg.lineTo(w * .46, 0); tg.lineTo(w * .46, 70); tg.rect(w * .8, 0, w * .2, 70); tg.clip(); spruceLine(tg, w, 68, 14, 30, 8, '#0f1d26', rnd); tg.restore();
+    g.drawImage(tree, 0, hz - 68 + 2);
+    // vesi
+    g.fillStyle = lg(g, 0, hz, 0, h, [[0, '#f2c184'], [.07, '#d98f6a'], [.2, '#7a6f95'], [.45, '#27506e'], [.75, '#123a52'], [1, '#0a2636']]); g.fillRect(0, hz, w, h - hz);
+    // puiden peilikuva
+    g.save(); g.globalAlpha = .5; g.translate(0, hz + 66 * 1.25); g.scale(1, -1.25); g.drawImage(tree, 0, 0); g.restore();
+    g.save(); g.globalAlpha = .28; g.translate(0, hz * 2); g.scale(1, -1); g.fillStyle = '#3d4767'; spruceLine(g, w, hz, 6, 12, 5, '#3d4767', mulberry32(9)); g.restore();
+    // auringon silta
+    for (let i = 0; i < 46; i++) { const p = i / 46, y = hz + 2 + p * p * (h - hz) * .9 + rnd() * 3, ww = (6 + p * 46) * (.5 + rnd()), a = (1 - p) * .55 + .05;
+      g.fillStyle = `rgba(255,${226 - p * 40 | 0},${160 - p * 30 | 0},${a})`; g.beginPath(); g.ellipse(sunX + (rnd() - .5) * (8 + p * 40), y, ww, .8 + p * 1.8, 0, 0, TAU); g.fill(); }
+    // väreet
+    for (let i = 0; i < 150; i++) { const p = rnd(), y = hz + 3 + p * p * (h - hz), x = rnd() * w, ww = 8 + p * 50 * rnd(); g.strokeStyle = rnd() < .5 ? `rgba(255,235,210,${.05 + rnd() * .09})` : `rgba(6,22,34,${.08 + rnd() * .14})`; g.lineWidth = .6 + p * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ww, y); g.stroke(); }
+    // usva
+    g.fillStyle = lg(g, 0, hz - 12, 0, hz + 16, [[0, 'rgba(255,236,214,0)'], [.45, 'rgba(255,236,214,.26)'], [1, 'rgba(255,236,214,0)']]); g.fillRect(0, hz - 12, w, 28);
+    return { canvas: c, sunX, sunY, hz, w, h };
+  }
+  // Liikkuvat osat: kimallus ja linnut
+  function animateScene(g, S, t) {
+    const { sunX, hz, h, w } = S, r = mulberry32(77);
+    for (let i = 0; i < 26; i++) { const p = r(), y = hz + 4 + p * p * (h - hz) * .85, ph = r() * TAU, sp = 1.5 + r() * 2.4, a = Math.max(0, Math.sin(t * sp + ph)), x = sunX + (r() - .5) * (14 + p * 90);
+      if (a < .05) continue; g.fillStyle = `rgba(255,244,200,${a * (.75 - p * .4)})`; g.beginPath(); g.ellipse(x, y, (3 + p * 16) * a, .7 + p * 1.3, 0, 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(20,24,40,.7)'; g.lineWidth = 1.1; g.lineCap = 'round';
+    for (let i = 0; i < 2; i++) { const bx = ((t * (5 + i * 2) + i * 140) % (w + 60)) - 30, by = hz * (.36 + i * .1) + Math.sin(t * .6 + i) * 4, fl = Math.sin(t * 5 + i * 2) * 2.4, s = 1 - i * .25;
+      g.beginPath(); g.moveTo(bx - 6 * s, by - fl); g.quadraticCurveTo(bx - 3 * s, by - 2.4 * s, bx, by); g.quadraticCurveTo(bx + 3 * s, by - 2.4 * s, bx + 6 * s, by - fl); g.stroke(); }
+  }
+  // Kaislat (bonuskentän etuala)
+  function reeds(g, x0, x1, base, n, t, seed) {
+    const r = mulberry32(seed); g.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * r(), hh = 60 + r() * 110, sway = Math.sin(t * (.7 + r() * .5) + r() * 6) * (4 + r() * 5), lean = (r() - .5) * 24, tx = x + lean + sway, ty = base - hh;
+      g.strokeStyle = r() < .5 ? '#0e2a1c' : '#173c22'; g.lineWidth = 1.6 + r() * 1.6; g.beginPath(); g.moveTo(x, base); g.quadraticCurveTo(x + lean * .3, base - hh * .55, tx, ty); g.stroke();
+      if (r() < .4) { g.strokeStyle = '#3a2412'; g.lineWidth = 4.6; g.beginPath(); g.moveTo(tx - (tx - x) * .04, ty + 5); g.lineTo(tx - (tx - x) * .14, ty + 20); g.stroke(); } }
+  }
+  // Puupinta (kehys ja laituri)
+  function wood(g, x, y, w, h, seed, dark) {
+    const r = mulberry32(seed);
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = lg(g, 0, y, 0, y + h, dark ? [[0, '#5a3820'], [.5, '#43281a'], [1, '#2c190f']] : [[0, '#8a5a30'], [.5, '#6b4226'], [1, '#4a2c18']]); g.fillRect(x, y, w, h);
+    for (let i = 0; i < Math.max(8, h * w / 900); i++) { const yy = y + r() * h, xx = x + r() * w, len = 20 + r() * 90; g.strokeStyle = r() < .5 ? 'rgba(30,14,4,.3)' : 'rgba(255,214,160,.12)'; g.lineWidth = .6 + r(); g.beginPath(); g.moveTo(xx, yy); g.bezierCurveTo(xx + len * .3, yy + (r() - .5) * 3, xx + len * .6, yy + (r() - .5) * 3, xx + len, yy + (r() - .5) * 2); g.stroke(); }
+    g.restore();
+  }
+  return { TAU, DISPLAY_FONT, lg, rg, mk, rr, drawFish, symbolSprite, blurSprite, fishSprite, buildScene, animateScene, reeds, wood, SYMBOL_DRAW, steel };
+})();
+
+/* ===== Äänet: syntetisoidaan Web Audiolla, ei äänitiedostoja ===== */
+const Sfx = (() => {
+  let ctx = null, master = null, nbuf = null, muted = false, spinT = null, cuckooT = null, out = null, anticG = null;
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = muted ? 0 : .9;
+      const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      nbuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = nbuf.getChannelData(0); let last = 0;
+      for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .04 * w) / 1.04; d[i] = w * .6 + last * 6; }
+      ambient();
+    } catch (e) { ctx = null; }
+  }
+  function tone(f, t, d, type, v, f2) {
+    if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + t;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v || .2, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g); g.connect(out || master); o.start(t0); o.stop(t0 + d + .05);
+  }
+  function noise(t, d, v, f, q, type, f2) {
+    if (!ctx) return; const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime + t;
+    s.buffer = nbuf; s.loop = true; fl.type = type || 'bandpass'; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + d); fl.Q.value = q || 1;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    s.connect(fl); fl.connect(g); g.connect(out || master); s.start(t0, Math.random()); s.stop(t0 + d + .05);
+  }
+  function ambient() { // laineiden liplatus ja käki
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    s.buffer = nbuf; s.loop = true; fl.type = 'lowpass'; fl.frequency.value = 520; g.gain.value = .05; lfo.frequency.value = .17; lg.gain.value = .03;
+    lfo.connect(lg); lg.connect(g.gain); s.connect(fl); fl.connect(g); g.connect(master); s.start(); lfo.start();
+    const cuckoo = () => { if (ctx.state === 'running' && !document.hidden) { tone(672, 0, .26, 'sine', .05); tone(672 * 2, 0, .2, 'sine', .008); tone(534, .36, .36, 'sine', .05); tone(534 * 2, .36, .25, 'sine', .008); }
+      cuckooT = setTimeout(cuckoo, 15000 + Math.random() * 22000); };
+    cuckooT = setTimeout(cuckoo, 5000);
+  }
+  const seq = (notes, step, d, type, v) => notes.forEach((n, i) => n && tone(n, i * step, d, type, v));
+  return {
+    init, get muted() { return muted; },
+    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : .9; },
+    click() { tone(880, 0, .05, 'triangle', .1); },
+    bet(up) { tone(up ? 660 : 520, 0, .07, 'triangle', .12); tone(up ? 880 : 400, .05, .08, 'triangle', .1); },
+    spinStart() { noise(0, .22, .1, 500, .8, 'bandpass', 1800); clearInterval(spinT); spinT = setInterval(() => noise(0, .028, .035, 2300, 3), 82); },
+    spinEnd() { clearInterval(spinT); spinT = null; },
+    reelStop() { tone(165, 0, .14, 'sine', .42, 72); noise(0, .045, .16, 950, 1); },
+    scatter(n) { const f = [784, 988, 1175, 1319, 1568][Math.min(4, n - 1)]; tone(f, 0, .6, 'sine', .26); tone(f * 2, 0, .35, 'sine', .09); tone(f * 1.5, .04, .4, 'sine', .07); noise(0, .3, .12, 1400, .7, 'lowpass', 400); },
+    anticipate(d) { if (!ctx) return; this.stopAnticipate(); anticG = ctx.createGain(); anticG.connect(master); out = anticG;
+      tone(196, 0, d, 'sawtooth', .03, 660); tone(98, 0, d, 'triangle', .1, 330); tone(49, 0, d, 'sine', .12, 98);
+      for (let i = 0; i < d / .5; i++) { tone(110, i * .5, .12, 'sine', .22, 55); tone(110, i * .5 + .16, .1, 'sine', .14, 55); } out = null; },
+    stopAnticipate() { if (anticG && ctx) { anticG.gain.setTargetAtTime(0, ctx.currentTime, .04); anticG = null; } },
+    tick(p) { tone(300 + p * 500, 0, .05, 'triangle', .2); noise(0, .03, .12, 1800, 2); },
+    win(tier) { const s = [[523, 659, 784], [523, 659, 784, 1047], [523, 659, 784, 1047, 1319, 1568], [392, 523, 659, 784, 1047, 1319, 1568, 2093]][Math.min(3, tier)]; seq(s, .085, .3, 'triangle', .2); seq(s.map(x => x / 2), .085, .3, 'sine', .14); },
+    coin() { tone(1300 + Math.random() * 700, 0, .055, 'square', .028); },
+    countEnd() { tone(1047, 0, .12, 'triangle', .2); tone(1568, .08, .3, 'triangle', .2); },
+    bigWin() { seq([523, 523, 659, 784, 0, 659, 784, 1047, 0, 784, 1047, 1319, 1568], .12, .34, 'sawtooth', .07); seq([262, 0, 330, 0, 392, 0, 523, 0, 392, 0, 523, 0, 784], .12, .4, 'triangle', .16); },
+    bonusStart() { seq([392, 494, 587, 784, 587, 784, 988, 1175], .11, .32, 'triangle', .2); seq([196, 0, 294, 0, 392, 0, 494, 587], .11, .4, 'sine', .2); noise(.1, .9, .16, 600, .6, 'lowpass', 2400); },
+    gold() { seq([1319, 1568, 2093, 2637, 2093, 2637, 3136], .07, .3, 'sine', .11); seq([659, 0, 1047, 0, 1319], .14, .4, 'triangle', .08); },
+    cast() { noise(0, .42, .22, 500, .9, 'bandpass', 3400); tone(300, 0, .3, 'sine', .04, 900); },
+    splash(big) { noise(0, big ? .7 : .4, big ? .4 : .26, 2200, .5, 'lowpass', 260); tone(big ? 110 : 180, 0, .18, 'sine', .25, 60); },
+    nibble() { tone(540, 0, .05, 'sine', .09); noise(0, .08, .05, 1500, 2); },
+    bite() { tone(988, 0, .1, 'square', .1); tone(1319, .1, .1, 'square', .1); tone(1568, .2, .2, 'square', .1); },
+    strike() { noise(0, .12, .25, 1800, 1, 'bandpass', 600); tone(220, 0, .2, 'triangle', .22, 440); },
+    ratchet() { noise(0, .014, .11, 3400, 5); tone(1900, 0, .012, 'square', .02); },
+    drag() { noise(0, .05, .1, 4200, 6); },
+    warn() { tone(1245, 0, .07, 'sine', .11); },
+    snap() { tone(1500, 0, .2, 'sawtooth', .22, 120); noise(0, .15, .3, 3000, 1); tone(196, .2, .5, 'triangle', .16, 98); },
+    lose() { tone(330, 0, .25, 'triangle', .16, 233); tone(233, .22, .4, 'triangle', .16, 147); },
+    weigh() { tone(620 + Math.random() * 80, 0, .03, 'triangle', .06); },
+    land(big) { seq(big ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : [523, 659, 784, 1047], .09, .3, 'triangle', .2); seq(big ? [262, 330, 392, 523, 392, 523, 659, 784, 1047] : [262, 330, 392, 523], .09, .34, 'sine', .14); }
+  };
+})();
+
+/* ===== Kelapeli ===== */
+const $ = id => document.getElementById(id);
+const fmt = x => (Math.round(x * 100) / 100).toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const fmtKg = x => x.toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg';
+const r2 = x => Math.round(x * 100) / 100;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* Hiukkaset: kolikot ja pisarat koko ruudun päällä */
+const Fx = (() => {
+  const c = $('fx'), g = c.getContext('2d'); let P = [], run = false, last = 0, w = 0, h = 0, d = 1, rainT = null;
+  function size() { const r = $('app').getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2); w = r.width; h = r.height; c.width = w * d; c.height = h * d; }
+  function add(type, n, x, y) {
+    for (let i = 0; i < n; i++) {
+      if (type === 'coin') P.push({ type, x: Math.random() * w, y: -20 - Math.random() * 80, vx: (Math.random() - .5) * 120, vy: 180 + Math.random() * 320, r: 7 + Math.random() * 7, rot: Math.random() * 6, vr: 5 + Math.random() * 9, life: 4 });
+      else { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, s = 180 + Math.random() * 420; P.push({ type, x: x == null ? w / 2 : x, y: y == null ? h * .55 : y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1.5 + Math.random() * 3.5, life: 1.4 + Math.random() * .6 }); }
+    }
+    if (!run) { run = true; last = performance.now(); requestAnimationFrame(loop); }
+  }
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    P = P.filter(p => { p.life -= dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.life > 0 && p.y < h + 30; });
+    for (const p of P) {
+      if (p.type === 'coin') { p.rot += p.vr * dt; const sx = Math.abs(Math.cos(p.rot)) * .9 + .1;
+        g.fillStyle = '#8a5608'; g.beginPath(); g.ellipse(p.x, p.y + 1.5, p.r * sx, p.r, 0, 0, 7); g.fill();
+        g.fillStyle = sx > .5 ? '#ffd95a' : '#f2b02e'; g.beginPath(); g.ellipse(p.x, p.y, p.r * sx, p.r, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(p.x - p.r * sx * .3, p.y - p.r * .3, p.r * sx * .28, p.r * .28, 0, 0, 7); g.fill();
+      } else { g.fillStyle = `rgba(214,240,255,${Math.min(.9, p.life)})`; g.beginPath(); g.ellipse(p.x, p.y, p.r * .8, p.r * 1.25, Math.atan2(p.vx, -p.vy), 0, 7); g.fill(); }
+    }
+    if (P.length) requestAnimationFrame(loop); else { run = false; g.clearRect(0, 0, w, h); }
+  }
+  return { size, add, rain(on) { clearInterval(rainT); rainT = null; if (on) rainT = setInterval(() => add('coin', 5), 70); } };
+})();
+
+const Game = (() => {
+  const TEST = true; // testiversiossa bonuksen voi ostaa; tavallisessa siihen pääsee vain kolmella bonuskelalla
+  const BETS = [0.2, 0.4, 1, 2, 4, 10, 20, 50, 100], BUY_MULT = 25, KEY = TEST ? 'iltatarppi.testi.v1' : 'iltatarppi.v1', OPTS = { jp: null };
+  const V = 25, LAND = 500, LAND_N = 3, SLOW = 3200, SLOW_N = V * 3.2 / 3, FP = 11, GAP = 3;
+  const G = { balance: 1000, betIdx: 3, top: [], records: {}, stats: { spins: 0, best: 0, bonuses: 0 }, phase: 'idle', auto: 0, res: null, grid: null, view: null, count: null, bet: 2, slam: false };
+  const cv = $('reels'), ctx = cv.getContext('2d'), bg = $('bg'), bgx = bg.getContext('2d');
+  let dpr = 1, R = null, sprites = [], blurs = [], spPx = 0, back = null, front = null, scene = null, bgD = 1, dirty = true, last = 0, bgLast = 0, bonusOpen = false;
+  const reels = STRIPS.map(s => ({ strip: s, L: s.length, pos: Math.floor(Math.random() * s.length), state: 'idle', vel: 0, stopAt: 0, startAt: 0, target: 0, from: 0, t0: 0, antic: false, flash: 0 }));
+
+  /* ---- tallennus ---- */
+  function load(seed) {
+    let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    s = Object.assign(s, seed || {});
+    if (typeof s.balance === 'number' && isFinite(s.balance)) G.balance = s.balance;
+    if (Number.isInteger(s.betIdx) && BETS[s.betIdx]) G.betIdx = s.betIdx;
+    if (s.records) G.records = s.records; if (Array.isArray(s.top)) G.top = s.top.filter(e => e && typeof e.w === 'number').slice(0, 10); if (s.stats) Object.assign(G.stats, s.stats);
+    if (s.muted) Sfx.setMuted(true);
+  }
+  const snap = () => ({ balance: G.balance, betIdx: G.betIdx, muted: Sfx.muted, records: G.records, stats: G.stats, top: G.top });
+  // Kymmenen suurinta voittoa: summa, panos, aika ja symbolit (kelavoitto) tai kalat (bonus)
+  function addTop(e) { e.t = Date.now(); G.top.push(e); G.top.sort((a, b) => b.w - a.w || b.t - a.t); G.top = G.top.slice(0, 10); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} }
+
+  /* ---- asettelu ja valmiiksi piirretyt kerrokset ---- */
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const app = $('app').getBoundingClientRect(), wrap = $('reelWrap').getBoundingClientRect();
+    const jp = $('jp'), jpH = jp.offsetHeight ? jp.offsetHeight + 6 : 0;
+    let cw = (wrap.width - 2 * FP - 4 * GAP) / 5, ch = Math.min(cw * 1.2, (wrap.height - jpH - 2 * FP) / 3);
+    if (ch < cw * .86) cw = ch / .86;
+    cw = Math.max(30, cw); ch = Math.max(26, ch);
+    R = { cw, ch, W: 5 * cw + 4 * GAP + 2 * FP, H: 3 * ch + 2 * FP, sp: Math.min(cw * 1.08, ch * 1.04) };
+    cv.style.width = R.W + 'px'; cv.style.height = R.H + 'px'; cv.width = Math.round(R.W * dpr); cv.height = Math.round(R.H * dpr);
+    buildSprites(false); buildLayers();
+    bgD = Math.min(dpr, 2); bg.width = Math.round(app.width * bgD); bg.height = Math.round(app.height * bgD);
+    const top = (jpH ? jp : cv).getBoundingClientRect().top - app.top;
+    scene = Art.buildScene(app.width, app.height, Math.max(56, top - 12), bgD);
+    Fx.size(); dirty = true; bgLast = 0;
+  }
+  function buildSprites(force) {
+    const px = Math.round(R.sp * dpr); if (!force && px === spPx) return; spPx = px;
+    sprites = []; blurs = []; for (let i = 0; i < N_SYM; i++) { sprites[i] = Art.symbolSprite(i, px); blurs[i] = Art.blurSprite(sprites[i]); }
+  }
+  function buildLayers() {
+    const { W, H, cw, ch } = R, { lg, rr, rg } = Art;
+    back = Art.mk(W * dpr, H * dpr); let g = back.getContext('2d'); g.scale(dpr, dpr);
+    g.fillStyle = '#03131a'; rr(g, 0, 0, W, H, 14); g.fill();
+    for (let r = 0; r < REELS; r++) { const x = FP + r * (cw + GAP);
+      g.fillStyle = lg(g, 0, FP, 0, H - FP, [[0, '#0b3945'], [.5, '#12525f'], [1, '#092f3b']]); g.fillRect(x, FP, cw, H - 2 * FP);
+      g.fillStyle = lg(g, x, 0, x + cw, 0, [[0, 'rgba(0,0,0,.32)'], [.2, 'rgba(0,0,0,0)'], [.8, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.32)']]); g.fillRect(x, FP, cw, H - 2 * FP);
+      g.strokeStyle = 'rgba(255,244,220,.05)'; g.lineWidth = 1; for (let k = 1; k < ROWS; k++) { g.beginPath(); g.moveTo(x + 6, FP + k * ch); g.lineTo(x + cw - 6, FP + k * ch); g.stroke(); } }
+    front = Art.mk(W * dpr, H * dpr); g = front.getContext('2d'); g.scale(dpr, dpr);
+    g.fillStyle = lg(g, 0, FP, 0, FP + ch * .45, [[0, 'rgba(2,10,14,.78)'], [1, 'rgba(2,10,14,0)']]); g.fillRect(FP, FP, W - 2 * FP, ch * .45);
+    g.fillStyle = lg(g, 0, H - FP - ch * .45, 0, H - FP, [[0, 'rgba(2,10,14,0)'], [1, 'rgba(2,10,14,.78)']]); g.fillRect(FP, H - FP - ch * .45, W - 2 * FP, ch * .45);
+    for (let r = 1; r < REELS; r++) { const x = FP + r * (cw + GAP) - GAP; g.fillStyle = '#04161c'; g.fillRect(x, FP, GAP, H - 2 * FP); g.fillStyle = 'rgba(242,193,78,.5)'; g.fillRect(x + GAP / 2 - .5, FP, 1, H - 2 * FP); }
+    g.save(); rr(g, 0, 0, W, H, 14); g.rect(FP, FP, W - 2 * FP, H - 2 * FP); g.clip('evenodd');
+    Art.wood(g, 0, 0, W, H, 5, false);
+    g.fillStyle = lg(g, 0, 0, 0, H, [[0, 'rgba(255,220,170,.22)'], [.08, 'rgba(255,220,170,0)'], [.9, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.4)']]); g.fillRect(0, 0, W, H);
+    g.restore();
+    g.strokeStyle = lg(g, 0, 0, W, H, [[0, '#fff3b0'], [.5, '#d99a1e'], [1, '#8a5608']]); g.lineWidth = 2.2; g.strokeRect(FP - 1.1, FP - 1.1, W - 2 * FP + 2.2, H - 2 * FP + 2.2);
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1; g.strokeRect(FP + .5, FP + .5, W - 2 * FP - 1, H - 2 * FP - 1);
+    g.strokeStyle = '#1e0f05'; g.lineWidth = 1.5; rr(g, .75, .75, W - 1.5, H - 1.5, 13.5); g.stroke();
+    [[FP / 2, FP / 2], [W - FP / 2, FP / 2], [FP / 2, H - FP / 2], [W - FP / 2, H - FP / 2], [W / 2, FP / 2], [W / 2, H - FP / 2]].forEach(p => { g.fillStyle = rg(g, p[0] - 1, p[1] - 1, .3, p[0], p[1], 3, [[0, '#fff3b0'], [1, '#9a6a12']]); g.beginPath(); g.arc(p[0], p[1], 2.8, 0, 7); g.fill(); g.strokeStyle = 'rgba(30,14,2,.8)'; g.lineWidth = .8; g.stroke(); });
+  }
+
+  /* ---- piirto ---- */
+  const cellX = r => FP + r * (R.cw + GAP) + R.cw / 2, cellY = y => FP + (y + .5) * R.ch;
+  const LINE_COLS = ['#ffd95a', '#7af2e0', '#ff8a5c', '#b9f25a', '#ffa3d1', '#8ab8ff'];
+  function winCells(view, idx) { const set = new Set(); (idx < 0 ? view.wins : [view.wins[idx]]).forEach(w => { for (let r = 0; r < w.count; r++) set.add(r * 3 + LINES[w.line][r]); }); return set; }
+  function linePath(g, l) { g.beginPath(); g.moveTo(FP + 2, cellY(LINES[l][0])); for (let r = 0; r < REELS; r++) g.lineTo(cellX(r), cellY(LINES[l][r])); g.lineTo(R.W - FP - 2, cellY(LINES[l][4])); }
+  function draw(now) {
+    const { W, H, cw, ch, sp } = R;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(back, 0, 0, W, H);
+    let hi = null, idx = -1; const v = G.view;
+    if (v && v.wins.length) { const el = now - v.t0; idx = v.wins.length > 1 && el > 1500 ? Math.floor((el - 1500) / 1050) % v.wins.length : (v.wins.length === 1 ? 0 : -1); hi = winCells(v, idx);
+      if (idx !== v.idx) { v.idx = idx; describe(idx); } }
+    const pulse = 1 + .07 * Math.sin(now / 130);
+    ctx.save(); ctx.beginPath(); ctx.rect(FP, FP, W - 2 * FP, H - 2 * FP); ctx.clip();
+    for (let r = 0; r < REELS; r++) { const Rl = reels[r], base = Math.floor(Rl.pos), frac = Rl.pos - base, blur = (Rl.state === 'spin' && Rl.vel > 10) || (Rl.state === 'land' && (Rl.slow ? Rl.speed > 11 : now - Rl.t0 < 110));
+      if (Rl.antic && Rl.state !== 'idle') { ctx.fillStyle = `rgba(90,240,225,${.13 + .1 * Math.sin(now / (Rl.slow ? 110 : 70))})`; ctx.fillRect(FP + r * (cw + GAP), FP, cw, H - 2 * FP); }
+      for (let k = -1; k <= 3; k++) { const s = Rl.strip[(((base + k) % Rl.L) + Rl.L) % Rl.L], cy = FP + (k - frac + .5) * ch, cx = cellX(r);
+        let sc = 1; const cell = r * 3 + k, still = Rl.state === 'idle' && k >= 0 && k < 3;
+        if (still && hi && hi.has(cell)) sc = pulse; if (still && v && v.bonus && s === SYM.BONUS) sc = 1 + .12 * Math.abs(Math.sin(now / 160));
+        if (still && Rl.flash && s === SYM.BONUS) sc = 1 + .22 * Math.max(0, 1 - (now - Rl.flash) / 420);
+        const d = sp * sc; ctx.drawImage(blur ? blurs[s] : sprites[s], cx - d / 2, cy - d / 2, d, d); } }
+    if (hi || (v && v.bonus)) { // himmennä muut, kehystä voittavat
+      for (let r = 0; r < REELS; r++) for (let y = 0; y < 3; y++) { const x0 = FP + r * (cw + GAP), y0 = FP + y * ch, s = G.grid[r][y], on = (hi && hi.has(r * 3 + y)) || (v.bonus && s === SYM.BONUS);
+        if (!on) { ctx.fillStyle = 'rgba(3,14,20,.56)'; ctx.fillRect(x0, y0, cw, ch); } }
+    }
+    ctx.restore();
+    ctx.drawImage(front, 0, 0, W, H);
+    if (hi || (v && v.bonus)) {
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (hi) { const list = idx < 0 ? v.wins : [v.wins[idx]];
+        list.forEach((w, i) => { const col = LINE_COLS[w.line % LINE_COLS.length]; linePath(ctx, w.line); ctx.strokeStyle = 'rgba(4,14,20,.75)'; ctx.lineWidth = idx < 0 ? 4.5 : 6.5; ctx.stroke();
+          ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.strokeStyle = col; ctx.lineWidth = idx < 0 ? 2.2 : 3.4; ctx.globalAlpha = idx < 0 ? .75 : .95; ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }); }
+      for (let r = 0; r < REELS; r++) for (let y = 0; y < 3; y++) { const s = G.grid[r][y], isB = v.bonus && s === SYM.BONUS, on = (hi && hi.has(r * 3 + y)) || isB; if (!on) continue;
+        const x0 = FP + r * (cw + GAP) + 2, y0 = FP + y * ch + 2, col = isB ? '#6af7e6' : '#ffd95a';
+        ctx.shadowColor = col; ctx.shadowBlur = 12 + 6 * Math.sin(now / 130); ctx.strokeStyle = col; ctx.lineWidth = 2.6; Art.rr(ctx, x0, y0, cw - 4, ch - 4, 8); ctx.stroke(); ctx.shadowBlur = 0;
+        const d = sp * (isB ? 1 + .12 * Math.abs(Math.sin(now / 160)) : pulse); ctx.drawImage(sprites[s], cellX(r) - d / 2, cellY(y) - d / 2, d, d); }
+      ctx.restore();
+    }
+  }
+  function describe(idx) {
+    const v = G.view; if (!v || !v.wins.length) return;
+    if (idx < 0) ticker(`${v.wins.length} voittolinjaa · yhteensä <b>${fmt(v.total)}</b>`);
+    else { const w = v.wins[idx]; ticker(`Linja ${w.line + 1} · ${w.count} × ${SYM_NAMES[w.sym]} · <b>${fmt(w.pay * G.bet / N_LINES)}</b>`); }
+  }
+  const ticker = html => { $('ticker').innerHTML = html; };
+
+  /* ---- mittarit ---- */
+  function hud() {
+    const pending = G.count ? G.count.to - G.count.cur : 0;
+    $('saldo').textContent = fmt(G.balance - pending); $('panos').textContent = fmt(BETS[G.betIdx]);
+    if (TEST) $('buyPrice').textContent = fmt(BETS[G.betIdx] * BUY_MULT);
+    $('jpVal').textContent = fmt(BETS[G.betIdx] * JACKPOT_MULT); $('miniVal').textContent = fmt(BETS[G.betIdx] * MINI_MULT);
+    $('voitto').textContent = fmt(G.count ? G.count.cur : (G.lastWin || 0));
+    const idle = G.phase === 'idle';
+    $('btnMinus').disabled = !idle || G.betIdx === 0 || G.auto > 0; $('btnPlus').disabled = !idle || G.betIdx === BETS.length - 1 || G.auto > 0;
+    $('btnBuy').disabled = !idle || G.auto > 0 || (!TEST && G.betIdx === BETS.length - 1);
+    $('btnAuto').classList.toggle('on', G.auto > 0); $('autoN').textContent = G.auto > 0 ? `Seis · ${G.auto}` : '25 kierrosta';
+    $('btnSpin').classList.toggle('spinning', G.phase === 'spin');
+  }
+  function startCount(to, x) { G.lastWin = to; G.count = { to, cur: 0, t0: performance.now(), dur: Math.min(2600, 450 + x * 150), tick: 0, x }; $('winBox').classList.add('hot'); }
+  function endCount() { if (!G.count) return; G.count = null; $('winBox').classList.remove('hot'); hud(); }
+  function tickCount(now) {
+    const c = G.count; if (!c) return; const p = Math.min(1, (now - c.t0) / c.dur); c.cur = r2(c.to * (1 - Math.pow(1 - p, 2)));
+    if (now - c.tick > 60 && p < 1) { c.tick = now; Sfx.coin(); }
+    if (p >= 1) { c.cur = c.to; if (c.x >= 2) Sfx.countEnd(); endCount(); } else hud();
+  }
+
+  /* ---- pyöritys ---- */
+  function spin() {
+    Sfx.init();
+    if (G.phase === 'spin') { slam(); return; }
+    if (G.phase !== 'idle') return;
+    const bet = BETS[G.betIdx];
+    if (G.balance < bet - 1e-9) { G.auto = 0; noMoney(); return; }
+    endCount(); G.balance = r2(G.balance - bet); G.bet = bet; G.stats.spins++; G.lastWin = 0; G.view = null; G.phase = 'spin'; G.slam = false;
+    if (G.auto > 0) G.auto--;
+    const stops = spinStops(Math.random); G.grid = gridFromStops(stops); G.res = evalGrid(G.grid);
+    // Kelat pysähtyvät rauhassa yksi kerrallaan. Kun kaksi bonuskelaa on jo näkyvissä, seuraavat kelat hidastuvat pitkään.
+    const now = performance.now(); let t = now + 1050, sc = 0;
+    reels.forEach((Rl, i) => { Rl.state = 'spin'; Rl.vel = 0; Rl.flash = 0; Rl.slow = false; Rl.speed = 0; Rl.startAt = now + i * 55; Rl.target = stops[i]; Rl.antic = sc === 2 && i > 1;
+      if (Rl.antic && i === 4) { t += 450; Rl.stopAt = t; t += SLOW + 250; } else if (Rl.antic) { t += 1100; Rl.stopAt = t; t += 430; } else { Rl.stopAt = t; t += 430; }
+      sc += G.grid[i].filter(s => s === SYM.BONUS).length; });
+    Sfx.spinStart(); ticker('Kelat pyörivät…'); hud(); buzz(8);
+  }
+  function slam() { if (G.slam) return; G.slam = true; Sfx.stopAnticipate(); const now = performance.now(); reels.forEach((Rl, i) => {
+    if (Rl.state === 'spin') { Rl.stopAt = Math.min(Rl.stopAt, now + i * 45); Rl.startAt = Math.min(Rl.startAt, now); Rl.antic = false; }
+    else if (Rl.state === 'land' && Rl.slow && Rl.pos - Rl.target > LAND_N) { Rl.slow = false; Rl.antic = false; Rl.from = Rl.target + LAND_N; Rl.pos = Rl.from; Rl.t0 = now; } }); }
+  const backOut = p => { const s = 1.2, q = p - 1; return 1 + (s + 1) * q * q * q + s * q * q; };
+  function update(now, dt) {
+    let active = false;
+    reels.forEach((Rl, i) => {
+      if (Rl.state === 'spin') { active = true;
+        if (now >= Rl.startAt) { Rl.vel = Math.min(V, Rl.vel + V * dt / .16); Rl.pos -= Rl.vel * dt; if (Rl.pos < 0) Rl.pos += Rl.L; }
+        const prev = i === 0 ? 'idle' : reels[i - 1].state;
+        if (now >= Rl.stopAt && (Rl.antic ? prev === 'idle' : prev !== 'spin')) { Rl.state = 'land'; Rl.t0 = now; Rl.slow = Rl.antic && i === 4; Rl.from = Rl.target + (Rl.slow ? SLOW_N : LAND_N); Rl.pos = Rl.from; Rl.cell = Math.floor(Rl.pos); Rl.speed = V; }
+      } else if (Rl.state === 'land') { active = true; const p = Math.min(1, (now - Rl.t0) / (Rl.slow ? SLOW : LAND)), np = Rl.from + (Rl.target - Rl.from) * (Rl.slow ? 1 - Math.pow(1 - p, 3) : backOut(p));
+        if (dt > 0) Rl.speed = (Rl.pos - np) / dt; Rl.pos = np;
+        if (Rl.slow) { const c = Math.floor(Rl.pos); if (c !== Rl.cell) { Rl.cell = c; if (Rl.speed < 9) { Sfx.tick(p); buzz(4); } } }
+        if (p >= 1) { Rl.pos = Rl.target; Rl.state = 'idle'; Rl.vel = 0; reelStopped(i, now); } }
+    });
+    return active;
+  }
+  function reelStopped(i, now) {
+    Sfx.reelStop(); buzz(6);
+    let sc = 0; for (let r = 0; r <= i; r++) sc += G.grid[r].filter(s => s === SYM.BONUS).length;
+    if (G.grid[i].includes(SYM.BONUS) && sc + (4 - i) >= 3) { Sfx.scatter(sc); reels[i].flash = now; }
+    if (i < 4 && reels[i + 1].antic && reels[i + 1].state === 'spin') { Sfx.anticipate(Math.max(.3, (reels[i + 1].stopAt - now + (i === 3 ? SLOW : 0)) / 1000)); ticker('Kaksi bonuskelaa! Vielä yksi…'); }
+    if (i === 4) stopped();
+  }
+  async function stopped() {
+    Sfx.spinEnd(); G.phase = 'present'; hud();
+    const res = G.res, bet = G.bet, win = r2(res.total * bet / N_LINES), x = win / bet, now = performance.now();
+    if (win > 0) {
+      G.balance = r2(G.balance + win); G.stats.best = Math.max(G.stats.best, win);
+      const byPay = res.wins.slice().sort((a, b) => b.pay - a.pay);
+      addTop({ w: win, b: bet, k: 'r', n: byPay.length, l: byPay.slice(0, 3).map(w => LINES[w.line].slice(0, w.count).map((row, r) => G.grid[r][row])) });
+      G.view = { wins: res.wins.slice().sort((a, b) => b.pay - a.pay), total: win, t0: now, idx: -2 };
+      Sfx.win(x >= 10 ? 3 : x >= 4 ? 2 : x >= 1 ? 1 : 0); startCount(win, x); if (x >= 4) buzz([20, 40, 20]);
+      if (x >= 15) { await sleep(1000); await bigWin(win, x); }
+    } else if (res.bonus < 3) ticker(res.bonus === 2 ? 'Yksi bonuskela jäi uupumaan!' : 'Ei tärppiä. Uusi heitto!');
+    if (res.bonus >= 3) {
+      const casts = CASTS_FOR[Math.min(5, res.bonus)];
+      G.view = G.view || { wins: [], total: 0, t0: now, idx: -2 }; G.view.bonus = true; G.auto = 0;
+      ticker(`<b>KALASTUSBONUS!</b> ${casts} heittoa`); Sfx.bonusStart(); Fx.add('drop', 70); buzz([30, 50, 30, 50, 60]);
+      await sleep(2000); await playBonus(casts, bet);
+    }
+    save(); G.phase = 'idle'; hud();
+    if (G.auto > 0) { await sleep(win > 0 ? 1500 : 350); if (G.auto > 0 && G.phase === 'idle') spin(); }
+  }
+  async function playBonus(casts, bet) {
+    endCount(); G.stats.bonuses++; bonusOpen = true;
+    const r = await Bonus.play(casts, bet, G.records, OPTS);
+    bonusOpen = false; G.view = null; dirty = true; layout();
+    if (r.total > 0) { const x = r.total / bet; G.balance = r2(G.balance + r.total); G.stats.best = Math.max(G.stats.best, r.total); addTop({ w: r.total, b: bet, k: 'b', c: r.catches.map(c => [c.key, c.weight, c.jackpot === 'kulta' ? 2 : c.jackpot ? 3 : c.big ? 1 : 0]) });
+      ticker(`Kalastusbonuksen saalis <b>${fmt(r.total)}</b>`); startCount(r.total, x); Sfx.win(x >= 10 ? 3 : 2);
+      if (x >= 15) { await sleep(700); await bigWin(r.total, x, r.jackpot === 'kulta' ? 'Jackpot!' : r.jackpot ? 'Minijackpot!' : null); } }
+    else ticker('Tyhjä reissu. Ensi kerralla tärppää!');
+    save();
+  }
+  function bigWin(win, x, title) {
+    return new Promise(res => {
+      const el = $('bigwin'), t0 = performance.now(), dur = Math.min(5200, 1800 + x * 28); let done = false, closed = false, tick = 0;
+      $('bwTitle').textContent = title ? title : x >= 100 ? 'Ennätyskala!' : x >= 40 ? 'Jättisaalis!' : 'Iso saalis!';
+      el.hidden = false; Sfx.bigWin(); Fx.rain(true); buzz([40, 60, 40, 60, 120]);
+      const close = () => { if (closed) return; closed = true; Fx.rain(false); el.hidden = true; el.onclick = null; res(); };
+      const step = now => { if (closed) return; const p = done ? 1 : Math.min(1, (now - t0) / dur); $('bwAmount').textContent = fmt(win * (1 - Math.pow(1 - p, 2.2)));
+        if (now - tick > 70 && p < 1) { tick = now; Sfx.coin(); }
+        if (p >= 1) { if (!done) { done = true; Sfx.countEnd(); } Fx.rain(false); setTimeout(close, 2000); return; } requestAnimationFrame(step); };
+      el.onclick = () => { if (!done) { done = true; $('bwAmount').textContent = fmt(win); Sfx.countEnd(); Fx.rain(false); setTimeout(close, 1400); } else close(); };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---- ikkunat ---- */
+  function ask(html, buttons) {
+    return new Promise(res => { const m = $('modal'); $('modalBody').innerHTML = html + buttons.map((b, i) => `<button class="btn ${b.ghost ? 'ghost' : ''}" data-i="${i}">${b.label}</button>`).join('');
+      m.hidden = false; $('modalBody').querySelectorAll('button').forEach(b => b.onclick = () => { Sfx.click(); m.hidden = true; res(buttons[+b.dataset.i].value); }); });
+  }
+  let toastT = null; function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800); }
+  async function noMoney() {
+    hud(); const afford = BETS.filter(b => b <= G.balance + 1e-9);
+    if (afford.length) { G.betIdx = afford.length - 1; hud(); toast('Saldo ei riitä. Panos laskettiin.'); return; }
+    await ask('<h2>Rahat loppu</h2><p>Leikkirahat pääsivät loppumaan. Kukkaro täytetään ilmaiseksi, sillä tässä pelissä ei käytetä oikeaa rahaa.</p>', [{ label: 'Hae 1 000 € leikkirahaa', value: 1 }]);
+    G.balance = 1000; save(); hud();
+  }
+  async function buyBonus() {
+    if (!TEST || G.phase !== 'idle') return; Sfx.init(); const bet = BETS[G.betIdx], price = r2(bet * BUY_MULT);
+    if (G.balance < price) { toast('Saldo ei riitä bonuksen ostoon.'); return; }
+    const ok = await ask(`<h2>Osta kalastusbonus</h2><p>Pääset suoraan kalaan kolmella heitolla. Hinta on ${BUY_MULT} × panos eli <b style="color:var(--kulta)">${fmt(price)}</b>.</p>`, [{ label: `Osta · ${fmt(price)}`, value: 1 }, { label: 'Peruuta', value: 0, ghost: 1 }]);
+    if (!ok || G.phase !== 'idle') return;
+    endCount(); G.balance = r2(G.balance - price); G.bet = bet; G.lastWin = 0; G.phase = 'present'; hud(); Sfx.bonusStart();
+    await playBonus(3, bet); G.phase = 'idle'; hud();
+  }
+  function info() {
+    Sfx.init(); Sfx.click(); const bet = BETS[G.betIdx], lb = bet / N_LINES, order = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+    const p = (i, k) => fmt(PAY[i][k] * lb);
+    let h = `<h2>Voittotaulukko</h2><p style="text-align:center">Voitot panoksella ${fmt(bet)}. Linjoja on ${N_LINES}, ja voitto lasketaan vasemmalta oikealle.</p><div class="pay">`;
+    order.forEach(i => { h += `<div><canvas data-s="${i}" width="174" height="174"></canvas>${SYM_NAMES[i]}<br><em>5</em> <b>${p(i, 2)}</b><br><em>4</em> <b>${p(i, 1)}</b><br><em>3</em> <b>${p(i, 0)}</b>${i === 8 ? `<br><em>2</em> <b>${fmt(PAY2_TAIMEN * lb)}</b>` : ''}</div>`; });
+    h += `<div><canvas data-s="10" width="174" height="174"></canvas>Bonuskela<br><em>3 →</em> <b>3 heittoa</b><br><em>4 →</em> <b>4 heittoa</b><br><em>5 →</em> <b>6 heittoa</b></div></div>`;
+    h += `<p>Kultalippa on wild: se korvaa kaikki muut symbolit paitsi bonuskelan.</p><h3>Kalastusbonus</h3>
+      <p>Kolme bonuskelaa missä tahansa vie laiturille. Valitse heiton suunta ja etäisyys, tee vastaisku kun koho sukeltaa ja väsytä kala pitämällä kiristys vihreällä. Saaliin voitto on <b>paino × kilohinta × panos</b>. Parveen osunut heitto antaa ${Math.round((SHOAL_BOOST - 1) * 100)} % painavamman kalan.</p>
+      <table class="t"><tr><th>Kala</th><th>Paino</th><th>Kilohinta</th></tr>${Object.keys(FISH).map(k => `<tr><td>${FISH[k].name}</td><td>${String(FISH[k].min).replace('.', ',')}–${String(FISH[k].max).replace('.', ',')} kg</td><td>${k === 'kulta' ? 'jackpot' : k === 'hopea' ? 'minijackpot' : FISH[k].rate + ' × panos'}</td></tr>`).join('')}</table>
+      <p><b style="color:var(--kulta)">Jackpotit:</b> rubiinisilmäinen <b>kultakala</b> on täyttä kultaa ja maksaa ${JACKPOT_MULT.toLocaleString('fi-FI')} × panoksen, nyt <b style="color:var(--kulta)">${fmt(bet * JACKPOT_MULT)}</b>. Hopeinen <b>hopeakala</b> maksaa minijackpotin ${MINI_MULT} × panos, nyt <b style="color:var(--kulta)">${fmt(bet * MINI_MULT)}</b>, ja näyttäytyy kymmenen kertaa useammin. Kumpikin on nopea ja arka: viehe pitää saada aivan viereen.</p>
+      <p>Kaislikossa ui eniten ahvenia, karikolla kuhia ja syvänteessä isoimmat kalat. Vedessä varjona uiva <b>vonkale</b> on reissun pääpalkinto: se on lajinsa suurimpia, mutta nappaa vain, jos viehe putoaa aivan sen viereen, ja se rynnistää tavallista rajummin.</p>
+      <h3>Voittolinjat</h3><div class="lines">${LINES.map((l, i) => `<canvas data-l="${i}" width="100" height="64"></canvas>`).join('')}</div>
+      <h3>Saalispäiväkirja</h3><table class="t"><tr><th>Laji</th><th>Ennätys</th></tr>${Object.keys(FISH).map(k => `<tr><td>${FISH[k].name}</td><td>${G.records[k] ? fmtKg(G.records[k]) : 'ei vielä saalista'}</td></tr>`).join('')}
+      <tr><td>Pyörityksiä</td><td>${G.stats.spins}</td></tr><tr><td>Suurin voitto</td><td>${fmt(G.stats.best)}</td></tr></table>
+      <h3>Reilu peli</h3><p>Teoreettinen palautus ilman jackpoteja on noin 104 % keskivertokalastajalla: kelat palauttavat noin 72 % ja kalastusbonus loput. Jackpotit tulevat tämän päälle. Aloittelijalla palautus jää noin 93 %:iin, ja vonkaleita nostava taituri yltää selvästi korkeammalle. Jokainen pyöritys arvotaan erikseen.</p>
+      <p><b style="color:var(--hehku)">Peli käyttää leikkirahaa.</b> Oikeaa rahaa ei voi voittaa eikä hävitä.</p>
+      ${TEST ? `<h3>Testiasetukset</h3><div class="testi"><p style="margin-top:0">Tämä on testiversio: bonuksen voi ostaa, ja saldo sekä voittolista tallentuvat erilleen varsinaisesta pelistä.</p><button class="btn ghost" id="optGold">Jackpot-kala joka heitolla: ${OPTS.jp ? FISH[OPTS.jp].name.toLowerCase() : 'pois'}</button></div>` : ''}
+      <button class="btn" id="infoClose">Takaisin peliin</button><button class="btn ghost" id="infoReset">Palauta saldoksi 1 000 €</button>`;
+    $('infoBody').innerHTML = h; $('info').hidden = false; $('infoBody').scrollTop = 0;
+    $('infoBody').querySelectorAll('canvas[data-s]').forEach(c => c.getContext('2d').drawImage(sprites[+c.dataset.s], 0, 0, 174, 174));
+    $('infoBody').querySelectorAll('canvas[data-l]').forEach(c => { const g = c.getContext('2d'), l = LINES[+c.dataset.l];
+      for (let r = 0; r < 5; r++) for (let y = 0; y < 3; y++) { g.fillStyle = l[r] === y ? '#f2c14e' : 'rgba(255,244,220,.14)'; g.fillRect(4 + r * 19, 4 + y * 19, 16, 16); }
+      g.fillStyle = 'rgba(255,244,220,.7)'; g.font = '600 11px sans-serif'; g.textAlign = 'right'; g.fillText(+c.dataset.l + 1, 97, 62); });
+    $('infoClose').onclick = () => { Sfx.click(); $('info').hidden = true; };
+    if ($('optGold')) $('optGold').onclick = () => { Sfx.click(); OPTS.jp = OPTS.jp === 'kulta' ? 'hopea' : OPTS.jp === 'hopea' ? null : 'kulta'; $('optGold').textContent = `Jackpot-kala joka heitolla: ${OPTS.jp ? FISH[OPTS.jp].name.toLowerCase() : 'pois'}`; };
+    $('infoReset').onclick = () => { Sfx.click(); if (G.phase === 'idle') { G.balance = 1000; save(); hud(); toast('Saldo palautettu.'); } $('info').hidden = true; };
+  }
+  function topList() {
+    Sfx.init(); Sfx.click(); const FS = { ahven: 5, kuha: 6, hauki: 7, taimen: 8, jatti: 7 }, ic = i => `<canvas data-s="${i}" width="90" height="90"></canvas>`;
+    const rows = G.top.map((e, i) => { const d = new Date(e.t), when = `${d.getDate()}.${d.getMonth() + 1}. ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+      const how = e.k === 'b' ? `<div class="ln">${(e.c || []).map(c => `${c[0] === 'kulta' || c[0] === 'hopea' ? `<canvas data-f="${c[0]}" width="90" height="90"></canvas>` : ic(FS[c[0]] || 7)}<span>${c[2] === 2 ? 'jackpot ' : c[2] === 3 ? 'minijackpot ' : c[2] ? 'vonkale ' : ''}${fmtKg(c[1])}</span>`).join('')}<em>kalastusbonus</em></div>`
+        : (e.l || []).map((l, j) => `<div class="ln">${l.map(ic).join('')}${j === (e.l.length - 1) && e.n > e.l.length ? `<em>+ ${e.n - e.l.length} muuta linjaa</em>` : ''}</div>`).join('');
+      return `<li><div class="rk">${i + 1}</div><div class="hd"><span class="am">${fmt(e.w)}</span><span class="mt">${(Math.round(e.w / e.b * 10) / 10).toLocaleString('fi-FI')} × panos ${fmt(e.b)}<br>${when}</span></div><div style="grid-column:2">${how}</div></li>`; }).join('');
+    $('infoBody').innerHTML = `<h2>Kymmenen suurinta voittoa</h2>${rows ? `<ol class="tops">${rows}</ol>` : '<p style="text-align:center">Lista on vielä tyhjä. Ensimmäinen voitto nousee tänne heti, kun kelat antavat.</p>'}
+      <button class="btn" id="infoClose">Takaisin peliin</button>${rows ? '<button class="btn ghost" id="topClear">Tyhjennä lista</button>' : ''}`;
+    $('info').hidden = false; $('infoBody').scrollTop = 0;
+    $('infoBody').querySelectorAll('canvas[data-s]').forEach(c => c.getContext('2d').drawImage(sprites[+c.dataset.s], 0, 0, 90, 90));
+    $('infoBody').querySelectorAll('canvas[data-f]').forEach(c => c.getContext('2d').drawImage(Art.fishSprite(c.dataset.f, 90), 0, 17));
+    $('infoClose').onclick = () => { Sfx.click(); $('info').hidden = true; };
+    if ($('topClear')) $('topClear').onclick = () => { Sfx.click(); G.top = []; save(); $('info').hidden = true; toast('Lista tyhjennetty.'); };
+  }
+  function soundIcon() { const m = Sfx.muted; $('btnSound').querySelector('.wave').style.display = m ? 'none' : ''; $('btnSound').querySelector('.cross').style.display = m ? '' : 'none'; }
+
+  /* ---- silmukka ja käynnistys ---- */
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (!bonusOpen && R) {
+      if (now - bgLast > 50) { bgLast = now; bgx.setTransform(1, 0, 0, 1, 0, 0); bgx.drawImage(scene.canvas, 0, 0); bgx.setTransform(bgD, 0, 0, bgD, 0, 0); Art.animateScene(bgx, scene, now / 1000); }
+      const active = update(now, dt);
+      if (active || G.view || dirty || reels.some(r => r.flash && now - r.flash < 500)) { draw(now); dirty = false; }
+    }
+    tickCount(now);
+    requestAnimationFrame(frame);
+  }
+  function start(seed) {
+    load(seed); G.grid = gridFromStops(reels.map(r => r.pos)); reels.forEach(r => r.target = r.pos);
+    layout(); hud(); soundIcon();
+    $('btnSpin').onclick = spin;
+    $('btnMinus').onclick = () => { if (G.betIdx > 0) { G.betIdx--; Sfx.init(); Sfx.bet(false); hud(); save(); } };
+    $('btnPlus').onclick = () => { if (G.betIdx < BETS.length - 1) { G.betIdx++; Sfx.init(); Sfx.bet(true); hud(); save(); } };
+    $('btnAuto').onclick = () => { Sfx.init(); Sfx.click(); if (G.auto > 0) G.auto = 0; else { G.auto = 25; if (G.phase === 'idle') spin(); } hud(); };
+    if (TEST) { $('buyLabel').textContent = 'Osta bonus'; $('btnBuy').onclick = buyBonus; $('tag').innerHTML = '<b>testiversio</b> · leikkiraha'; }
+    else $('btnBuy').onclick = () => { if (G.phase !== 'idle') return; Sfx.init(); const afford = BETS.filter(b => b <= G.balance + 1e-9).length - 1; G.betIdx = Math.max(G.betIdx, afford); Sfx.bet(true); hud(); save(); };
+    $('btnInfo').onclick = info; $('btnTop').onclick = topList;
+    $('btnSound').onclick = () => { Sfx.init(); Sfx.setMuted(!Sfx.muted); soundIcon(); save(); if (!Sfx.muted) Sfx.click(); };
+    $('info').onclick = e => { if (e.target === $('info')) $('info').hidden = true; };
+    document.addEventListener('keydown', e => { if (e.code === 'Space' && !bonusOpen && $('info').hidden && $('modal').hidden && $('bigwin').hidden) { e.preventDefault(); spin(); } });
+    let rt = null; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!bonusOpen) layout(); else Bonus.resize(); }, 120); });
+    if (document.fonts && document.fonts.load) document.fonts.load('20px "Bowlby One"').then(() => { buildSprites(true); dirty = true; }).catch(() => {});
+    try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(snap); } catch (e) {}
+    window.addEventListener('pagehide', save);
+    requestAnimationFrame(frame);
+  }
+  return { start, G, spin, _test: { reels, layout, playBonus, bigWin, stopped } };
+})();
+
+/* ===== Kalastusbonus: heitto, tärppi, väsytys ===== */
+const Bonus = (() => {
+  const el = $('bonus'), cv = $('bcanvas'), g = cv.getContext('2d'), TAU = Math.PI * 2;
+  let W = 0, H = 0, d = 1, S = null, hz = 0, yNear = 0, B = null, raf = 0, last = 0, koho = null, msgT = null; const fishSpr = {};
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const pToY = p => p >= 0 ? hz + (yNear - hz) * (.1 + .9 * Math.pow(1 - Math.min(1, p), 1.5)) : Math.min(H * .85, yNear + (-p) * (H * .85 - yNear) * 2.4);
+  const pScale = p => .34 + .66 * (1 - clamp(p, 0, 1));
+  // Heiton suunta a (-1…1) ja etäisyys p (0…1) → ruudun piste. Viuhka levenee kauemmas mentäessä.
+  const aimX = (a, p) => W * .5 + (H * .86 - pToY(p)) * a * (W * .42) / (H * .86 - hz);
+  // Osuman etäisyys kohteesta suhteessa sallittuun ellipsiin (≤ 1 = osuma); ellipsi pienenee perspektiivissä
+  const miss = (x, y, tx, ty, tp, R) => { const rx = R * Math.min(W, 520) * pScale(tp); return Math.hypot((x - tx) / rx, (y - ty) / (rx * .6)); };
+  const SHOAL_R = .12, BIG_R = .11, GOLD_R = .085;
+  let shadow = null; const jpSh = {};
+
+  function resize() {
+    const r = el.getBoundingClientRect(); W = r.width; H = r.height; d = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); hz = H * .29; yNear = H * .74;
+    S = Art.buildScene(W, H, hz, d);
+    const sg = S.canvas.getContext('2d'); sg.setTransform(d, 0, 0, d, 0, 0);
+    const dy = H * .875; // laituri
+    sg.fillStyle = Art.lg(sg, 0, dy - 26, 0, dy, [[0, 'rgba(2,10,16,0)'], [1, 'rgba(2,10,16,.55)']]); sg.fillRect(0, dy - 26, W, 26);
+    Art.wood(sg, 0, dy, W, H - dy, 11, true);
+    sg.fillStyle = 'rgba(255,214,160,.35)'; sg.fillRect(0, dy, W, 1.5); sg.fillStyle = 'rgba(10,4,0,.6)';
+    for (let x = W * .5 % 58; x < W; x += 58) sg.fillRect(x, dy, 2, H - dy);
+    sg.fillRect(0, dy + 9, W, 1.5);
+    koho = Art.symbolSprite(SYM.KOHO, Math.round(72 * d));
+    const fs = Art.fishSprite('hauki', Math.round(260 * d)); shadow = Art.mk(fs.width, fs.height); // vonkaleen varjo
+    const xg = shadow.getContext('2d'); xg.drawImage(fs, 0, 0); xg.globalCompositeOperation = 'source-in'; xg.fillStyle = '#04121c'; xg.fillRect(0, 0, fs.width, fs.height);
+    jpSh.kulta = Art.fishSprite('kulta', Math.round(220 * d)); jpSh.hopea = Art.fishSprite('hopea', Math.round(220 * d));
+  }
+
+  /* ---- viestit ja mittarit ---- */
+  function msg(text, cls, keep) { const m = $('bMsg'); m.textContent = text; m.className = ''; void m.offsetWidth; m.className = cls || 'pop'; clearTimeout(msgT); if (!keep) msgT = setTimeout(() => { m.textContent = ''; }, 1500); }
+  const hint = t => { $('bHint').textContent = t; };
+  function top() { $('bCast').textContent = `${Math.max(1, B.used)} / ${B.casts}`; $('bTotal').textContent = fmt(B.total); $('bJp').textContent = fmt(B.bet * JACKPOT_MULT); $('bMini').textContent = 'mini ' + fmt(B.bet * MINI_MULT); }
+  function card(html) { $('bCardBody').innerHTML = html; $('bCard').hidden = false; }
+  const ring = (x, y, max, life) => B.rings.push({ x, y, r: 2, max, life, life0: life });
+  function spray(x, y, n, pow) { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2, s = pow * (.4 + Math.random() * .8); B.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .5 + Math.random() * .5, r: 1 + Math.random() * 2.4, y0: y }); } }
+
+  /* ---- vaiheet ---- */
+  function intro() {
+    card(`<h2>Kalastusbonus</h2><p>Sinulla on <b style="color:var(--kulta)">${B.casts} heittoa</b>. Jokainen saalis punnitaan, ja voitto on paino × kilohinta × panos.</p>
+      <div class="how"><b>1</b><span>Napauta kahdesti: ensin heiton suunta, sitten etäisyys. Väreilevä parvi antaa painavamman kalan.</span>
+      <b>★</b><span>Varjona uiva vonkale on iso saalis. Se nappaa vain, jos viehe putoaa aivan sen viereen.</span>
+      <b>◆</b><span>Rubiinisilmäinen kultakala tuo jackpotin (${JACKPOT_MULT.toLocaleString('fi-FI')} × panos) ja hopeakala minijackpotin (${MINI_MULT} × panos).</span>
+      <b>2</b><span>Kun koho sukeltaa, tee vastaisku napauttamalla heti.</span>
+      <b>3</b><span>Kelaa pitämällä sormea ruudulla. Päästä irti, kun kiristys nousee punaiselle.</span></div>
+      <button class="btn" id="bGo">Kalaan!</button>`);
+    $('bGo').onclick = () => { Sfx.init(); Sfx.click(); $('bCard').hidden = true; nextCast(); };
+  }
+  function nextCast() {
+    $('bFight').hidden = true;
+    if (B.used >= B.casts) return summary();
+    B.used++; B.phase = 'aim'; B.t = 0; B.aimT = Math.random() * 2; B.shoal = .14 + Math.random() * .8; B.shoalA = (Math.random() - .5) * 1.5; B.dir = 0; B.power = .3; B.fish = null; B.fs = null; B.reel = false; B.bigHit = null; top();
+    B.bigs = [0, 1].map(i => ({ a: (Math.random() - .5) * 1.5, p: i ? .72 + Math.random() * .22 : .42 + Math.random() * .26, va: (Math.random() < .5 ? -1 : 1) * (.1 + Math.random() * .1), vp: (Math.random() - .5) * .06, turn: 1 + Math.random() * 2, mode: 'swim', alpha: 0 }));
+    const u = Math.random(), jp = B.opts.jp || (u < GOLD_CHANCE ? 'kulta' : u < GOLD_CHANCE + SILVER_CHANCE ? 'hopea' : null);
+    if (jp) { // jackpot-kala: nopea ja arvaamaton; kulta ja hopea käyttäytyvät samoin
+      B.bigs.unshift({ jp, a: (Math.random() - .5) * 1.4, p: .5 + Math.random() * .42, va: (Math.random() < .5 ? -1 : 1) * (.24 + Math.random() * .14), vp: (Math.random() - .5) * .12, turn: .5 + Math.random() * .8, mode: 'swim', alpha: 0 });
+      msg(FISH[jp].name + ' näkyvissä!', 'alert'); Sfx.gold(); buzz([30, 40, 30]);
+    } else msg(`Heitto ${B.used}/${B.casts}`);
+    hint('Napauta: valitse suunta');
+  }
+  function castNow() {
+    B.zone = zoneOf(B.power); B.phase = 'fly'; B.t = 0;
+    B.land = { x: aimX(B.dir, B.power), y: pToY(B.power) }; Sfx.cast(); hint('');
+  }
+  function landed() {
+    B.phase = 'wait'; B.t = 0; B.biteAt = 1.4 + Math.random() * 2.6; B.early = 0; B.dip = 0;
+    B.nibbles = []; const n = Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) B.nibbles.push(.5 + Math.random() * Math.max(.2, B.biteAt - 1.1)); B.nibbles.sort((a, b) => a - b);
+    const sc = pScale(B.power); Sfx.splash(false); ring(B.land.x, B.land.y, 46 * sc, .9); ring(B.land.x, B.land.y, 28 * sc, .6); spray(B.land.x, B.land.y, 10, 120 * sc);
+    B.inShoal = miss(B.land.x, B.land.y, aimX(B.shoalA, B.shoal), pToY(B.shoal), B.shoal, SHOAL_R) <= 1;
+    let scared = false; // vonkale: mitä lähemmäs viehe putoaa, sitä varmemmin se kiinnostuu
+    B.bigs.forEach(b => { if (b.mode !== 'swim') return; const m = miss(B.land.x, B.land.y, aimX(b.a, b.p), pToY(b.p), b.p, b.jp ? GOLD_R : BIG_R);
+      if (m <= 1 && !B.bigHit && Math.random() < (b.jp ? .8 : 1) * (1 - m * m)) { B.bigHit = b; b.mode = 'approach'; } else if (m <= 2.2) { b.mode = 'flee'; b.va = (aimX(b.a, b.p) < B.land.x ? -1 : 1) * 1.1; scared = b.jp ? FISH[b.jp].name : scared || 'Vonkale'; spray(aimX(b.a, b.p), pToY(b.p), 12, 180 * pScale(b.p)); } });
+    if (B.bigHit) { B.biteAt = 2.3 + Math.random() * 1.2; B.nibbles = [1 + Math.random() * .6]; B.inShoal = false; msg((B.bigHit.jp ? FISH[B.bigHit.jp].name : 'Vonkale') + ' kiinnostui!', 'alert'); buzz([20, 60, 20]); }
+    else msg(scared ? scared + ' säikähti!' : B.inShoal ? 'Osui parveen!' : B.zone.name + '!');
+    hint('Odota tärppiä…');
+  }
+  function strike() {
+    B.fish = B.bigHit ? (B.bigHit.jp ? rollJackpot(B.bigHit.jp, Math.random) : rollBig(Math.random)) : rollFish(B.zone, B.inShoal, Math.random); if (B.bigHit) B.bigHit.mode = 'gone'; B.fs = fightInit(B.fish, castDist(B.power)); B.phase = 'fight'; B.t = 0; B.fx = B.land.x; B.fdir = 1; B.reel = true; B.sndT = 0; B.wasRun = false;
+    $('bFight').hidden = false; msg(B.fish.jackpot ? B.fish.name + ' kiinni!' : B.fish.big ? 'Vonkale kiinni!' : 'Kiinni on!', B.fish.big ? 'alert' : 'pop'); hint('Pidä pohjassa ja kelaa'); Sfx.strike(); buzz(40);
+    spray(B.land.x, B.land.y, 16, 200 * pScale(B.power));
+  }
+  function fail(text, snd) { B.phase = 'pause'; B.t = 0; B.reel = false; $('bFight').hidden = true; $('tension').classList.remove('danger'); msg(text, 'alert'); hint(''); snd(); B.after = nextCast; B.wait = 1.8; }
+  function caught() {
+    const f = B.fish, win = r2(f.mult * B.bet), rec = !(B.records[f.key] >= f.weight), big = f.mult >= 20 || f.big;
+    B.total = r2(B.total + win); B.catches.push({ key: f.key, big: !!f.big, jackpot: f.jackpot || '', name: f.name, weight: f.weight, win }); if (rec) B.records[f.key] = f.weight; top(); hint('');
+    card(`<h2>${f.mini ? 'Minijackpot! ' : f.jackpot ? 'Jackpot! ' : f.big ? 'Vonkale! ' : ''}${f.name}${B.inShoal ? ' parvesta' : ''}</h2><canvas id="cFish" width="640" height="397"></canvas><div id="cWeight">0,00 kg</div>
+      <div id="cCalc">${f.mini ? 'minijackpot ' + MINI_MULT : f.jackpot ? 'jackpot ' + JACKPOT_MULT.toLocaleString('fi-FI') : 'kilohinta ' + FISH[f.key].rate} × panos ${fmt(B.bet)}</div><div id="cWin"></div>${rec ? '<div id="cRec">Uusi ennätys</div>' : ''}
+      <button class="btn" id="cNext" disabled>${B.used < B.casts ? 'Seuraava heitto' : 'Yhteenveto'}</button>`);
+    $('cFish').getContext('2d').drawImage(Art.fishSprite(f.key, 640), 0, 0);
+    const t0 = performance.now(), dur = 900 + Math.min(1600, f.weight * 160); let tick = 0;
+    const step = now => { const p = Math.min(1, (now - t0) / dur), el2 = $('cWeight'); if (!el2) return; el2.textContent = fmtKg(f.weight * (1 - Math.pow(1 - p, 2.4)));
+      if (now - tick > 55 && p < 1) { tick = now; Sfx.weigh(); }
+      if (p < 1) return requestAnimationFrame(step);
+      el2.textContent = fmtKg(f.weight); $('cWin').textContent = '+ ' + fmt(win); Sfx.land(big); if (big) { Fx.add('coin', 40); buzz([40, 60, 80]); } if (f.jackpot) { Sfx.bigWin(); Fx.rain(true); setTimeout(() => Fx.rain(false), f.mini ? 1800 : 4500); buzz([80, 60, 80, 60, 200]); } $('cNext').disabled = false; };
+    requestAnimationFrame(step);
+    $('cNext').onclick = () => { Sfx.click(); $('bCard').hidden = true; nextCast(); };
+  }
+  function summary() {
+    B.phase = 'done'; hint(''); const rows = B.catches.map(c => `<tr><td>${c.name}</td><td>${fmtKg(c.weight)}</td><td>${fmt(c.win)}</td></tr>`).join('');
+    card(`<h2>Reissun saalis</h2>${rows ? `<table class="t"><tr><th>Kala</th><th>Paino</th><th>Voitto</th></tr>${rows}</table>` : '<p style="text-align:center">Kalat veivät tällä kertaa voiton. Vesille pääsee pian uudestaan.</p>'}
+      <div id="cWin" style="margin-top:12px">${fmt(B.total)}</div><button class="btn" id="cNext">Takaisin keloille</button>`);
+    if (B.total > 0) Sfx.land(B.total >= B.bet * 20);
+    $('cNext').onclick = () => { Sfx.click(); $('bCard').hidden = true; cancelAnimationFrame(raf); el.hidden = true; const res = B.res, out = { total: B.total, catches: B.catches, jackpot: B.catches.some(c => c.jackpot === 'kulta') ? 'kulta' : B.catches.some(c => c.jackpot === 'hopea') ? 'hopea' : '' }; B = null; res(out); };
+  }
+
+  /* ---- ohjaus ---- */
+  function down() {
+    if (!B || !$('bCard').hidden) return;
+    if (B.phase === 'aim' && B.t > .25) { B.phase = 'aim2'; B.t = 0; B.aimT = 0; Sfx.click(); hint('Napauta: valitse etäisyys'); }
+    else if (B.phase === 'aim2' && B.t > .15) castNow();
+    else if (B.phase === 'wait') { if (B.early < 3) { B.early++; B.biteAt += .8; } msg('Maltti on valttia!'); Sfx.nibble(); }
+    else if (B.phase === 'bite') strike();
+    else if (B.phase === 'fight') B.reel = true;
+  }
+  const up = () => { if (B) B.reel = false; };
+  el.addEventListener('pointerdown', e => { if (e.target.closest('#bCard')) return; e.preventDefault(); Sfx.init(); down(); });
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('blur', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => { if (B && e.code === 'Space') { e.preventDefault(); if (!e.repeat) down(); } });
+  document.addEventListener('keyup', e => { if (B && e.code === 'Space') up(); });
+
+  /* ---- päivitys ---- */
+  function update(dt) {
+    B.t += dt;
+    B.rings = B.rings.filter(r => { r.life -= dt; r.r += (r.max - r.r) * Math.min(1, dt * 3.5); return r.life > 0; });
+    B.parts = B.parts.filter(p => { p.life -= dt; p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.life > 0 && p.y < p.y0 + 6; });
+    if (B.bigs) B.bigs.forEach(b => {
+      if (b.mode === 'swim') { b.alpha = Math.min(1, b.alpha + dt * 1.5); b.turn -= dt; if (b.turn <= 0) { b.va = (Math.random() < .5 ? -1 : 1) * (b.jp ? .22 + Math.random() * .2 : .09 + Math.random() * .12); b.vp = (Math.random() - .5) * (b.jp ? .16 : .07); b.turn = b.jp ? .5 + Math.random() * .9 : 1.8 + Math.random() * 2.6; }
+        b.a += b.va * dt; b.p += b.vp * dt; if (Math.abs(b.a) > .82) { b.a = Math.sign(b.a) * .82; b.va *= -1; } if (b.p < .4 || b.p > .95) { b.p = clamp(b.p, .4, .95); b.vp *= -1; } }
+      else if (b.mode === 'approach') { const k = Math.min(1, dt * 1.5), da = B.dir - b.a; if (Math.abs(da) > .02) b.va = Math.sign(da) * .1; b.a += da * k; b.p += (B.power - b.p) * k; }
+      else if (b.mode === 'flee') { b.a += b.va * dt; b.alpha -= dt * 1.4; if (b.alpha <= 0) b.mode = 'gone'; } });
+    if (B.phase === 'aim') { B.aimT += dt; const ph = (B.aimT * .5) % 2; B.dir = -1 + 2 * (ph < 1 ? ph : 2 - ph); }
+    else if (B.phase === 'aim2') { B.aimT += dt; const ph = (B.aimT * .5) % 2; B.power = ph < 1 ? ph : 2 - ph; }
+    else if (B.phase === 'fly') { if (B.t >= .85) landed(); }
+    else if (B.phase === 'wait') {
+      B.dip = Math.max(0, B.dip - dt);
+      if (B.nibbles.length && B.t >= B.nibbles[0]) { B.nibbles.shift(); B.dip = .28; Sfx.nibble(); ring(B.land.x, B.land.y, 22 * pScale(B.power), .5); }
+      if (B.t >= B.biteAt) { B.phase = 'bite'; B.t = 0; msg('TÄRPPI!', 'alert', true); hint('Napauta nyt: vastaisku!'); Sfx.bite(); buzz([60, 40, 60]); const sc = pScale(B.power); ring(B.land.x, B.land.y, 60 * sc, .8); spray(B.land.x, B.land.y, 12, 160 * sc); }
+    }
+    else if (B.phase === 'bite') { if (B.t > 1.25) fail('Kala ehti karata', Sfx.lose); }
+    else if (B.phase === 'fight') {
+      const st = fightStep(B.fs, B.reel, dt, Math.random), pf = (st.d - 8) / 32, sc = pScale(pf), fy = pToY(pf);
+      if (st.run && !B.wasRun) { Sfx.splash(false); spray(B.fx, fy, 14, 220 * sc); ring(B.fx, fy, 50 * sc, .7); B.fdir = st.dir; if (st.k > .7) msg('Rynnistys!'); buzz(30); }
+      B.wasRun = st.run;
+      B.fx = clamp(B.fx + (st.run ? st.dir * 120 * sc : (W * .5 - B.fx) * .5) * dt, W * .16, W * .84);
+      if (!st.run && Math.abs(W * .5 - B.fx) > 4) B.fdir = W * .5 > B.fx ? 1 : -1;
+      B.sndT -= dt; if (B.sndT <= 0) { if (st.T >= .97) { Sfx.warn(); B.sndT = .13; buzz(15); } else if (B.reel) { Sfx.ratchet(); B.sndT = st.run ? .11 : .06; } else if (st.lineOut) { Sfx.drag(); B.sndT = .07; } else B.sndT = .05; }
+      $('needle').style.left = clamp(st.T / 1.2, 0, 1) * 100 + '%'; $('tension').classList.toggle('danger', st.T >= 1);
+      $('tLabel').textContent = st.T >= 1 ? 'Siima katkeaa!' : st.T < .07 ? 'Löysä siima!' : st.T > .86 ? 'Tiukalla!' : 'Kiristys'; $('tDist').textContent = Math.max(0, st.d).toFixed(0) + ' m';
+      $('stamBar').style.transform = `scaleX(${st.s})`;
+      if (st.done === 'landed') { B.phase = 'landing'; B.t = 0; B.reel = false; $('bFight').hidden = true; $('tension').classList.remove('danger'); hint(''); msg('Haavissa!'); Sfx.splash(true); spray(B.fx, fy, 30, 320); ring(B.fx, fy, 90, 1); buzz([30, 30, 80]); B.fy = fy; }
+      else if (st.done === 'snap') fail('Siima poikki!', () => { Sfx.snap(); buzz(200); });
+      else if (st.done === 'off') fail('Koukku irtosi!', Sfx.lose);
+    }
+    else if (B.phase === 'landing') { if (B.t > 1.05) { B.phase = 'card'; caught(); } }
+    else if (B.phase === 'pause') { if (B.t > B.wait) { const f = B.after; B.after = null; f && f(); } }
+  }
+
+  /* ---- piirto ---- */
+  function rod(tx, ty, T) {
+    const bx = W * .9, by = H * 1.03; let rx = W * .64, ry = H * .46;
+    if (B.phase === 'aim' || B.phase === 'aim2') { rx = W * (.8 + B.dir * .04); ry = H * .4 + Math.sin(performance.now() / 260) * 5; }
+    else if (B.phase === 'fly') { const p = Math.min(1, B.t / .25); rx = W * (.8 - .2 * p); ry = H * (.4 + .12 * p * (1 - p * .5)); }
+    const cx = bx + (rx - bx) * .58, cy = by + (ry - by) * .58; let tipx = rx, tipy = ry;
+    if (tx != null && T > 0) { const dx = tx - rx, dy = ty - ry, l = Math.hypot(dx, dy) || 1, k = Math.min(1.15, T); tipx += dx / l * k * W * .11; tipy += dy / l * k * H * .06 + k * H * .035; }
+    g.lineCap = 'round'; const N = 22; let px = bx, py = by;
+    for (let i = 1; i <= N; i++) { const t = i / N, u = 1 - t, x = u * u * bx + 2 * u * t * cx + t * t * tipx, y = u * u * by + 2 * u * t * cy + t * t * tipy, w = 8 * u + 1.5;
+      g.strokeStyle = t < .2 ? '#3a2412' : '#0b0f12'; g.lineWidth = w + (t < .2 ? 4.5 : 1.6); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+      g.strokeStyle = t < .2 ? '#c59a62' : (i % 2 ? '#3d4852' : '#2a343c'); g.lineWidth = w + (t < .2 ? 2.4 : 0); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+      if (i === 6) { g.fillStyle = '#11181d'; g.beginPath(); g.arc(x - 9, y + 12, 14, 0, TAU); g.fill(); g.fillStyle = Art.rg(g, x - 12, y + 8, 1, x - 9, y + 12, 12, [[0, '#8a9aa3'], [1, '#27333a']]); g.beginPath(); g.arc(x - 9, y + 12, 11.5, 0, TAU); g.fill();
+        const a = B.reel ? performance.now() / 60 : .6; g.strokeStyle = '#e9eef1'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 9, y + 12); g.lineTo(x - 9 + Math.cos(a) * 13, y + 12 + Math.sin(a) * 13); g.stroke();
+        g.fillStyle = '#e2452f'; g.beginPath(); g.arc(x - 9 + Math.cos(a) * 13, y + 12 + Math.sin(a) * 13, 4, 0, TAU); g.fill(); g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(x - 9, y + 12, 3.6, 0, TAU); g.fill(); }
+      if (i === 11 || i === 15 || i === 19) { g.strokeStyle = '#cfd8de'; g.lineWidth = 1.4; g.beginPath(); g.arc(x - 3, y + 3, 3.2 - (i - 11) * .12, 0, TAU); g.stroke(); }
+      px = x; py = y; }
+    return [tipx, tipy];
+  }
+  function line(tip, x, y, sag) { g.strokeStyle = 'rgba(255,255,255,.82)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(tip[0], tip[1]); g.quadraticCurveTo((tip[0] + x) / 2, (tip[1] + y) / 2 + sag, x, y); g.stroke(); }
+  function bobber(x, y, size, sink) {
+    g.save(); g.beginPath(); g.rect(x - size, y - size * 1.4, size * 2, size * 1.4 + size * .1); g.clip();
+    g.drawImage(koho, x - size / 2, y - size * .62 + sink, size, size); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y + size * .1, size * .34, size * .09, 0, 0, TAU); g.stroke();
+  }
+  function fishAt(x, y, key, len, dir, wig, alpha, rot) {
+    const spr = fishSpr[key] || (fishSpr[key] = Art.fishSprite(key, Math.round(300 * d)));
+    g.save(); g.translate(x, y); g.scale(dir, 1); g.rotate(rot + Math.sin(performance.now() / 70) * wig); g.globalAlpha = alpha; g.drawImage(spr, -len / 2, -len * .31, len, len * .62); g.restore();
+  }
+  function draw(t) {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(S.canvas, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); Art.animateScene(g, S, t);
+    const ph = B.phase, cx = W * .5;
+    const aiming = ph === 'aim' || ph === 'aim2';
+    if (aiming || ph === 'fly') { // vyöhykkeet
+      g.save(); g.globalAlpha = aiming ? 1 : Math.max(0, 1 - B.t * 2);
+      g.font = '700 11px "Barlow Semi Condensed", Arial, sans-serif'; g.textBaseline = 'middle'; g.setLineDash([5, 7]);
+      ZONES.forEach((z, i) => { const y0 = pToY(z.from), y1 = pToY(Math.min(1, z.to)), ym = (y0 + y1) / 2;
+        if (i) { g.strokeStyle = 'rgba(255,244,220,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(8, y0); g.lineTo(W - 8, y0); g.stroke(); }
+        g.fillStyle = 'rgba(4,16,22,.6)'; const tw = g.measureText(z.name.toUpperCase()).width + 16; Art.rr(g, 8, ym - 9, tw, 18, 9); g.fill(); g.fillStyle = '#fff4dc'; g.fillText(z.name.toUpperCase(), 16, ym + .5); });
+      g.restore();
+    }
+    if (B.bigs && ph !== 'intro' && ph !== 'done') B.bigs.forEach(b => { if (b.mode === 'gone' || b.alpha <= 0) return; // vonkaleiden varjot
+      const x = aimX(b.a, b.p), y = pToY(b.p), sc = pScale(b.p), len = (b.jp ? 104 : 150) * sc * clamp(W / 390, .9, 1.3), fl = b.va >= 0 ? 1 : -1;
+      if (b.jp) { g.save(); g.globalAlpha = b.alpha; g.translate(x, y); g.scale(1, .42); g.fillStyle = Art.rg(g, 0, 0, 2, 0, 0, len * .75, b.jp === 'kulta' ? [[0, 'rgba(255,224,110,.75)'], [1, 'rgba(255,200,60,0)']] : [[0, 'rgba(235,245,255,.7)'], [1, 'rgba(200,225,255,0)']]); g.beginPath(); g.arc(0, 0, len * .75, 0, TAU); g.fill(); g.restore();
+        g.fillStyle = '#fffbe0'; for (let i = 0; i < 4; i++) { const tw = Math.max(0, Math.sin(t * 6 + i * 1.7)), sx = x + Math.cos(i * 2.4 + t) * len * .42, sy = y - len * .12 + Math.sin(i * 1.9) * len * .1; g.globalAlpha = tw * b.alpha; g.beginPath(); g.moveTo(sx, sy - 5 * tw); g.lineTo(sx + 1.4, sy - 1.4); g.lineTo(sx + 5 * tw, sy); g.lineTo(sx + 1.4, sy + 1.4); g.lineTo(sx, sy + 5 * tw); g.lineTo(sx - 1.4, sy + 1.4); g.lineTo(sx - 5 * tw, sy); g.lineTo(sx - 1.4, sy - 1.4); g.fill(); } g.globalAlpha = 1; }
+      g.save(); g.translate(x, y + len * .06); g.scale(fl, 1); g.rotate(Math.sin(t * (b.jp ? 9 : 5) + b.p * 9) * .05); g.globalAlpha = (b.jp ? .85 : .5) * b.alpha; g.drawImage(b.jp ? jpSh[b.jp] : shadow, -len / 2, -len * .31, len, len * .62); g.restore();
+      g.strokeStyle = `rgba(255,244,220,${.3 * b.alpha})`; g.lineWidth = 1.1; const q = (t * .8 + b.p * 3) % 1; g.beginPath(); g.ellipse(x + fl * len * .18, y - len * .03, len * (.12 + q * .22), len * (.03 + q * .05), 0, Math.PI, TAU); g.stroke(); });
+    if (aiming || ph === 'fly' || ph === 'wait') { // parvi
+      const cx = aimX(B.shoalA, B.shoal), sy = pToY(B.shoal), sc = pScale(B.shoal);
+      for (let i = 0; i < 3; i++) { const q = ((t * .7 + i / 3) % 1); g.strokeStyle = `rgba(255,244,220,${(1 - q) * .7})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(cx + Math.sin(i * 2.1 + Math.floor(t * .7 + i / 3)) * 14 * sc, sy, (8 + q * 34) * sc, (2.4 + q * 9) * sc, 0, 0, TAU); g.stroke(); }
+      const j = (t * 1.3) % 1; g.fillStyle = 'rgba(8,24,32,.75)'; g.beginPath(); g.ellipse(cx - 12 * sc + j * 24 * sc, sy - Math.sin(j * Math.PI) * 13 * sc, 6 * sc, 2.4 * sc, -1 + j * 2, 0, TAU); g.fill();
+    }
+    B.rings.forEach(r => { g.strokeStyle = `rgba(255,255,255,${r.life / r.life0 * .7})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(r.x, r.y, r.r, r.r * .28, 0, 0, TAU); g.stroke(); });
+    let target = null, T = 0, sag = H * .05;
+    if (aiming) { // suuntaviiva ja tähtäin
+      const ox = W * .5, oy = H * .86, ex = aimX(B.dir, 1), ey = pToY(1);
+      g.save(); g.lineCap = 'round'; g.setLineDash([3, 9]); g.strokeStyle = 'rgba(4,16,22,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke();
+      g.strokeStyle = ph === 'aim' ? '#ffd95a' : 'rgba(255,244,220,.75)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke(); g.restore();
+    }
+    if (ph === 'aim2') {
+      const cx = aimX(B.dir, B.power), y = pToY(B.power), sc = pScale(B.power), col = miss(cx, y, aimX(B.shoalA, B.shoal), pToY(B.shoal), B.shoal, SHOAL_R) <= 1 ? '#9dff8a' : '#ffd95a';
+      g.strokeStyle = 'rgba(4,16,22,.7)'; g.lineWidth = 5; g.beginPath(); g.ellipse(cx, y, 30 * sc, 10 * sc, 0, 0, TAU); g.stroke();
+      g.strokeStyle = col; g.lineWidth = 2.6; g.beginPath(); g.ellipse(cx, y, 30 * sc, 10 * sc, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(cx - 42 * sc, y); g.lineTo(cx - 18 * sc, y); g.moveTo(cx + 18 * sc, y); g.lineTo(cx + 42 * sc, y); g.stroke();
+      g.fillStyle = col; g.beginPath(); g.arc(cx, y, 2.4, 0, TAU); g.fill();
+    } else if (ph === 'fly') {
+      const p = Math.min(1, B.t / .85), tip = [W * .6, H * .5], x = tip[0] + (B.land.x - tip[0]) * p, y = tip[1] + (B.land.y - tip[1]) * p - Math.sin(p * Math.PI) * H * .2, size = 44 + (40 * pScale(B.power) - 44) * p;
+      g.drawImage(koho, x - size / 2, y - size / 2, size, size); target = [x, y]; sag = -H * .04 * Math.sin(p * Math.PI);
+    } else if (ph === 'wait' || ph === 'bite') {
+      const size = 44 * pScale(B.power), bob = Math.sin(t * 3.2) * 1.4, sink = ph === 'bite' ? Math.min(size * .55, B.t * size * 4) : (B.dip > 0 ? Math.sin(B.dip / .28 * Math.PI) * size * .2 : 0);
+      bobber(B.land.x + (ph === 'bite' ? Math.sin(t * 40) * 1.5 : 0), B.land.y + bob, size, sink); target = [B.land.x, B.land.y - size * .3 + sink]; T = ph === 'bite' ? .15 : 0;
+    } else if (ph === 'fight') {
+      const st = B.fs, pf = (st.d - 8) / 32, sc = pScale(pf), y = pToY(pf), len = Math.min(W * .5, (48 + 120 * Math.sqrt(B.fish.weight / 14)) * sc);
+      g.fillStyle = 'rgba(4,14,22,.3)'; g.beginPath(); g.ellipse(B.fx, y + len * .1, len * .5, len * .12, 0, 0, TAU); g.fill();
+      fishAt(B.fx, y, B.fish.key, len, B.fdir, st.run ? .16 : .07, .55, 0);
+      g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.2; for (let i = 0; i < 2; i++) { const q = (t * (st.run ? 2.4 : 1.1) + i * .5) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(B.fx + B.fdir * len * .3, y - len * .08, (6 + q * len * .5), (2 + q * len * .13), 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
+      target = [B.fx + B.fdir * len * .42, y - len * .04]; T = st.T; sag = (1 - Math.min(1, st.T)) * H * .06;
+    } else if (ph === 'landing') {
+      const p = Math.min(1, B.t / 1), len = Math.min(W * .62, 90 + 150 * Math.sqrt(B.fish.weight / 14));
+      fishAt(B.fx + (cx - B.fx) * p, B.fy - Math.sin(p * Math.PI * .92) * H * .26, B.fish.key, len, 1, .2, 1, -1.1 + p * 1.5);
+    }
+    Art.reeds(g, -14, W * .17, H * .88, 15, t, 3); Art.reeds(g, W * .86, W + 14, H * .88, 12, t, 4);
+    const tip = rod(target && target[0], target && target[1], T);
+    if (target) line(tip, target[0], target[1], sag);
+    g.fillStyle = 'rgba(226,244,255,.9)'; B.parts.forEach(p => { g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); });
+    if (ph === 'fight' && B.fs.T >= 1) { g.fillStyle = `rgba(226,69,47,${.12 + .1 * Math.sin(t * 30)})`; g.fillRect(0, 0, W, H); }
+  }
+  function loop(now) { if (!B) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; update(dt); if (B) { draw(now / 1000); raf = requestAnimationFrame(loop); } }
+
+  function play(casts, bet, records, opts) {
+    return new Promise(res => {
+      el.hidden = false; resize(); $('bMsg').textContent = ''; $('bFight').hidden = true;
+      B = { opts: opts || {}, casts, used: 0, total: 0, catches: [], bet, records, res, phase: 'intro', t: 0, parts: [], rings: [], reel: false, power: .3, shoal: .5, aimT: 0 };
+      top(); hint(''); intro(); last = performance.now(); raf = requestAnimationFrame(loop);
+    });
+  }
+  return { play, resize: () => { if (B) resize(); }, get state() { return B; } };
+})();
+
+/* Käynnistys: palauttaa tilan, jos sivu päivittyy kesken pelin */
+(() => {
+  const go = seed => Game.start(seed || {});
+  try { if (window.claude && window.claude.hot && window.claude.hot.ready) return window.claude.hot.ready(go); } catch (e) {}
+  go(window.claude && window.claude.hot && window.claude.hot.data);
+})();
+
+</script>
+</body>
+</html>
